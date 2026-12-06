@@ -3,15 +3,15 @@
 <html lang="en">
 
 <head>
-    <title>Code coverage report for general-mq/lib/callback/amqp-queue.js</title>
+    <title>Code coverage report for sdk/lib/mq.js</title>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../../prettify.css" />
-    <link rel="stylesheet" href="../../../base.css" />
-    <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style type='text/css'>
         .coverage-summary .sorter {
-            background-image: url(../../../sort-arrow-sprite.png);
+            background-image: url(../../sort-arrow-sprite.png);
         }
     </style>
 </head>
@@ -19,34 +19,34 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
-        <h1><a href="../../../index.html">All files</a> / <a href="index.html">general-mq/lib/callback</a> amqp-queue.js</h1>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">sdk/lib</a> mq.js</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.43% </span>
+                <span class="strong">96.07% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>176/206</span>
+                <span class='fraction'>196/204</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">84.45% </span>
+                <span class="strong">93.75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>125/148</span>
+                <span class='fraction'>180/192</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">86.04% </span>
+                <span class="strong">88.37% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>37/43</span>
+                <span class='fraction'>38/43</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.71% </span>
+                <span class="strong">95.97% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>162/189</span>
+                <span class='fraction'>191/199</span>
             </div>
         
             
@@ -606,132 +606,560 @@
 <a name='L541'></a><a href='#L541'>541</a>
 <a name='L542'></a><a href='#L542'>542</a>
 <a name='L543'></a><a href='#L543'>543</a>
-<a name='L544'></a><a href='#L544'>544</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L544'></a><a href='#L544'>544</a>
+<a name='L545'></a><a href='#L545'>545</a>
+<a name='L546'></a><a href='#L546'>546</a>
+<a name='L547'></a><a href='#L547'>547</a>
+<a name='L548'></a><a href='#L548'>548</a>
+<a name='L549'></a><a href='#L549'>549</a>
+<a name='L550'></a><a href='#L550'>550</a>
+<a name='L551'></a><a href='#L551'>551</a>
+<a name='L552'></a><a href='#L552'>552</a>
+<a name='L553'></a><a href='#L553'>553</a>
+<a name='L554'></a><a href='#L554'>554</a>
+<a name='L555'></a><a href='#L555'>555</a>
+<a name='L556'></a><a href='#L556'>556</a>
+<a name='L557'></a><a href='#L557'>557</a>
+<a name='L558'></a><a href='#L558'>558</a>
+<a name='L559'></a><a href='#L559'>559</a>
+<a name='L560'></a><a href='#L560'>560</a>
+<a name='L561'></a><a href='#L561'>561</a>
+<a name='L562'></a><a href='#L562'>562</a>
+<a name='L563'></a><a href='#L563'>563</a>
+<a name='L564'></a><a href='#L564'>564</a>
+<a name='L565'></a><a href='#L565'>565</a>
+<a name='L566'></a><a href='#L566'>566</a>
+<a name='L567'></a><a href='#L567'>567</a>
+<a name='L568'></a><a href='#L568'>568</a>
+<a name='L569'></a><a href='#L569'>569</a>
+<a name='L570'></a><a href='#L570'>570</a>
+<a name='L571'></a><a href='#L571'>571</a>
+<a name='L572'></a><a href='#L572'>572</a>
+<a name='L573'></a><a href='#L573'>573</a>
+<a name='L574'></a><a href='#L574'>574</a>
+<a name='L575'></a><a href='#L575'>575</a>
+<a name='L576'></a><a href='#L576'>576</a>
+<a name='L577'></a><a href='#L577'>577</a>
+<a name='L578'></a><a href='#L578'>578</a>
+<a name='L579'></a><a href='#L579'>579</a>
+<a name='L580'></a><a href='#L580'>580</a>
+<a name='L581'></a><a href='#L581'>581</a>
+<a name='L582'></a><a href='#L582'>582</a>
+<a name='L583'></a><a href='#L583'>583</a>
+<a name='L584'></a><a href='#L584'>584</a>
+<a name='L585'></a><a href='#L585'>585</a>
+<a name='L586'></a><a href='#L586'>586</a>
+<a name='L587'></a><a href='#L587'>587</a>
+<a name='L588'></a><a href='#L588'>588</a>
+<a name='L589'></a><a href='#L589'>589</a>
+<a name='L590'></a><a href='#L590'>590</a>
+<a name='L591'></a><a href='#L591'>591</a>
+<a name='L592'></a><a href='#L592'>592</a>
+<a name='L593'></a><a href='#L593'>593</a>
+<a name='L594'></a><a href='#L594'>594</a>
+<a name='L595'></a><a href='#L595'>595</a>
+<a name='L596'></a><a href='#L596'>596</a>
+<a name='L597'></a><a href='#L597'>597</a>
+<a name='L598'></a><a href='#L598'>598</a>
+<a name='L599'></a><a href='#L599'>599</a>
+<a name='L600'></a><a href='#L600'>600</a>
+<a name='L601'></a><a href='#L601'>601</a>
+<a name='L602'></a><a href='#L602'>602</a>
+<a name='L603'></a><a href='#L603'>603</a>
+<a name='L604'></a><a href='#L604'>604</a>
+<a name='L605'></a><a href='#L605'>605</a>
+<a name='L606'></a><a href='#L606'>606</a>
+<a name='L607'></a><a href='#L607'>607</a>
+<a name='L608'></a><a href='#L608'>608</a>
+<a name='L609'></a><a href='#L609'>609</a>
+<a name='L610'></a><a href='#L610'>610</a>
+<a name='L611'></a><a href='#L611'>611</a>
+<a name='L612'></a><a href='#L612'>612</a>
+<a name='L613'></a><a href='#L613'>613</a>
+<a name='L614'></a><a href='#L614'>614</a>
+<a name='L615'></a><a href='#L615'>615</a>
+<a name='L616'></a><a href='#L616'>616</a>
+<a name='L617'></a><a href='#L617'>617</a>
+<a name='L618'></a><a href='#L618'>618</a>
+<a name='L619'></a><a href='#L619'>619</a>
+<a name='L620'></a><a href='#L620'>620</a>
+<a name='L621'></a><a href='#L621'>621</a>
+<a name='L622'></a><a href='#L622'>622</a>
+<a name='L623'></a><a href='#L623'>623</a>
+<a name='L624'></a><a href='#L624'>624</a>
+<a name='L625'></a><a href='#L625'>625</a>
+<a name='L626'></a><a href='#L626'>626</a>
+<a name='L627'></a><a href='#L627'>627</a>
+<a name='L628'></a><a href='#L628'>628</a>
+<a name='L629'></a><a href='#L629'>629</a>
+<a name='L630'></a><a href='#L630'>630</a>
+<a name='L631'></a><a href='#L631'>631</a>
+<a name='L632'></a><a href='#L632'>632</a>
+<a name='L633'></a><a href='#L633'>633</a>
+<a name='L634'></a><a href='#L634'>634</a>
+<a name='L635'></a><a href='#L635'>635</a>
+<a name='L636'></a><a href='#L636'>636</a>
+<a name='L637'></a><a href='#L637'>637</a>
+<a name='L638'></a><a href='#L638'>638</a>
+<a name='L639'></a><a href='#L639'>639</a>
+<a name='L640'></a><a href='#L640'>640</a>
+<a name='L641'></a><a href='#L641'>641</a>
+<a name='L642'></a><a href='#L642'>642</a>
+<a name='L643'></a><a href='#L643'>643</a>
+<a name='L644'></a><a href='#L644'>644</a>
+<a name='L645'></a><a href='#L645'>645</a>
+<a name='L646'></a><a href='#L646'>646</a>
+<a name='L647'></a><a href='#L647'>647</a>
+<a name='L648'></a><a href='#L648'>648</a>
+<a name='L649'></a><a href='#L649'>649</a>
+<a name='L650'></a><a href='#L650'>650</a>
+<a name='L651'></a><a href='#L651'>651</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">41x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">41x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">40x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">39x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">38x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">37x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">36x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">35x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">34x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">33x</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1214x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2338x</span>
+<span class="cline-any cline-yes">1214x</span>
+<span class="cline-any cline-yes">1214x</span>
+<span class="cline-any cline-yes">1066x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">164x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">160x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">156x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">140x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">144x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">158x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">150x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">70x</span>
+<span class="cline-any cline-yes">70x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">72x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">72x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-yes">142x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-yes">76x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">86x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">314x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">306x</span>
+<span class="cline-any cline-yes">306x</span>
+<span class="cline-any cline-yes">278x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">306x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">294x</span>
+<span class="cline-any cline-yes">202x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">194x</span>
+<span class="cline-any cline-yes">652x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">166x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">162x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">448x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">440x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">436x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">432x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">408x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">400x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">388x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">384x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">380x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">372x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">368x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">304x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">312x</span>
+<span class="cline-any cline-yes">312x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">1214x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">390x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">158x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-yes">616x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">154x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">364x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">364x</span>
+<span class="cline-any cline-yes">364x</span>
+<span class="cline-any cline-yes">364x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">348x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">172x</span>
+<span class="cline-any cline-yes">172x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">192x</span>
+<span class="cline-any cline-yes">192x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">32x</span>
 <span class="cline-any cline-yes">32x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">160x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -740,7 +1168,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">152x</span>
+<span class="cline-any cline-yes">152x</span>
+<span class="cline-any cline-yes">152x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -749,50 +1182,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">364x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">228x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">78x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">120x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -802,37 +1203,41 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">34x</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">34x</span>
-<span class="cline-any cline-yes">34x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">82x</span>
+<span class="cline-any cline-yes">82x</span>
+<span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">82x</span>
+<span class="cline-any cline-yes">76x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">112x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">112x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">29x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -844,55 +1249,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">22x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">21x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">20x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">19x</span>
-<span class="cline-any cline-yes">19x</span>
-<span class="cline-any cline-yes">19x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">14x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">14x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">25x</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">24x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -902,125 +1259,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">32x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">87x</span>
+<span class="cline-any cline-yes">68x</span>
+<span class="cline-any cline-yes">40x</span>
 <span class="cline-any cline-yes">28x</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">59x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">59x</span>
-<span class="cline-any cline-yes">28x</span>
-<span class="cline-any cline-yes">28x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">14x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">17x</span>
-<span class="cline-any cline-yes">17x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">53x</span>
-<span class="cline-any cline-yes">53x</span>
-<span class="cline-any cline-yes">53x</span>
+<span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1032,90 +1276,74 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">186x</span>
+<span class="cline-any cline-yes">186x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">170x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">68x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">56x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">536x</span>
+<span class="cline-any cline-yes">52x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">484x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">264x</span>
+<span class="cline-any cline-yes">146x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">118x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">72x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">23x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">58x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">28x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">29x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1133,564 +1361,657 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">'use strict';
 &nbsp;
-const { EventEmitter } = require('events');
-&nbsp;
-const amqplib = require('amqplib/callback_api');
-const async = require('async');
-&nbsp;
-const { AmqpConnection } = require('./amqp-connection');
-const { DataTypes, Errors, Events, QueuePattern, Status } = require('./../constants');
-&nbsp;
-const DEF_RECONN = 1000;
-&nbsp;
-const amqplibConsts = {
-  Fanout: 'fanout',
-};
-&nbsp;
 /**
- * Queue error event.
+ * Internal utilities of application/network managers.
  *
- * @event AmqpQueue#error
- * @type {Error}
+ * @private
+ * @module sylvia-iot-sdk/lib/mq
  */
 &nbsp;
-/**
- * Queue status event.
- *
- * @event AmqpQueue#status
- * @type {Status}
- */
+const { util: pbUtil } = require('protobufjs/minimal');
+&nbsp;
+const gmq = require('general-mq');
+const { GmqError, MqttConnection } = gmq;
+const { DataTypes, Errors: GmqErrors, Events, Status } = gmq.constants;
+&nbsp;
+const { Connection } = require('../mq/lib');
+const { ContentType, Format, MgrStatus } = require('../mq/constants');
+const { mqHeaders, withMqSpan } = require('./otel');
+&nbsp;
+/** Default AMQP prefetch and MQTT receive maximum. */
+const DEF_PREFETCH = 100;
 &nbsp;
 /**
- * The message that contains payload and meta data for acknowledgement.
- *
- * @typedef {Object} AmqpMessage
- * @property {Buffer} payload The message payload.
- * @property {amqplib.Message} meta The meta data that is used for acknowledgement. You should not
- *           access this property.
+ * @private
+ * @typedef {Object} DataMqQueues
+ * @property {AmqpQueue|MqttQueue} uldata
+ * @property {AmqpQueue|MqttQueue} dldata
+ * @property {?AmqpQueue|?MqttQueue} dldataResp (for application only)
+ * @property {AmqpQueue|MqttQueue} dldataResult
+ * @property {?AmqpQueue|?MqttQueue} ctrl (for network only)
  */
-&nbsp;
 /**
- * Message handler.
+ * The status of the manager.
  *
- * @callback AmqpQueueMsgHandler
- * @param {AmqpQueue} queue The relative queue that receives the incoming message.
- * @param {AmqpMessage} msg The incoming message.
+ * @private
  */
-&nbsp;
-/**
- * Connection status changed handler.
- *
- * @callback OnConnStatusChanged
- * @param {Status} status The latest status of the connection.
- */
-&nbsp;
-/**
- * Manages an AMQP queue.
- *
- * @class AmqpQueue
- * @fires AmqpQueue#error
- * @fires AmqpQueue#status
- */
-class AmqpQueue extends EventEmitter {
+class MgrState {
   /**
-   * @constructor
-   * @param {Object} opts The queue options.
-   *   @param {string} opts.name The queue name that is used to map a AMQP queue (unicast) or an
-   *          exchange (broadcast). The pattern is `^[a-z0-9_-]+([\.]{1}[a-z0-9_-]+)*$`.
-   *   @param {boolean} opts.isRecv `true` for the receiver and `false` for the sender.
-   *   @param {boolean} opts.reliable Reliable by selecting the confirm channel (for publish).
-   *   @param {boolean} opts.broadcast `true` for broadcast and `false` for unicast.
-   *   @param {number} [opts.reconnectMillis=1000] Time in milliseconds from disconnection to
-   *          reconnection.
-   *   @param {number} [opts.prefetch] REQUIRED when `isRecv=true`. The QoS of the receiver queue.
-   *          This value MUST be a positive value between 1 to 65535.
-   *   @param {boolean} [opts.persistent=false] Use persistent delivery mode.
-   * @param {AmqpConnection} conn The AMQP connection.
-   * @throws {Error} Wrong arguments.
+   * @param {Object} mgr The manager.
+   * @param {Object} handler The handler of the manager.
+   * @param {Array&lt;AmqpQueue|MqttQueue&gt;} queues
    */
-  constructor(opts, conn) {
-    super();
-&nbsp;
-    if (!opts || typeof opts !== DataTypes.Object || Array.isArray(opts)) {
-      throw Error('`opts` is not an object');
-    } else if (!(conn instanceof AmqpConnection)) {
-      throw Error('`conn` is not a `AmqpConnection` object');
-    } else if (!QueuePattern.test(opts.name)) {
-      throw Error('`name` is not match pattern `^[a-z0-9_-]+([\\.]{1}[a-z0-9_-]+)*$`');
-    } else if (typeof opts.isRecv !== DataTypes.Boolean) {
-      throw Error('`isRecv` is not boolean');
-    } else if (typeof opts.reliable !== DataTypes.Boolean) {
-      throw Error('`reliable` is not boolean');
-    } else if (typeof opts.broadcast !== DataTypes.Boolean) {
-      throw Error('`broadcast` is not boolean');
-    } else if (
-      opts.isRecv &amp;&amp;
-      (!Number.isInteger(opts.prefetch) || opts.prefetch &lt;= 0 || opts.prefetch &gt; 65535)
-    ) {
-      throw Error('`prefetch` must be a positive integer between 1 to 65535');
-    }
-    if (
-      opts.reconnectMillis !== undefined &amp;&amp;
-      (!Number.isInteger(opts.reconnectMillis) || opts.reconnectMillis &lt; 0)
-    ) {
-      throw Error('`reconnectMillis` must be a positive integer');
-    }
-    if (opts.persistent !== undefined &amp;&amp; typeof opts.persistent !== DataTypes.Boolean) {
-      throw Error('`persistent` is not boolean');
-    }
-&nbsp;
-    this.#opts = {
-      name: opts.name,
-      isRecv: opts.isRecv,
-      reliable: opts.reliable,
-      broadcast: opts.broadcast,
-      reconnectMillis: opts.reconnectMillis || DEF_RECONN,
-      prefetch: opts.prefetch,
-      persistent: opts.persistent || false,
-    };
-    this.#status = Status.Closed;
-    this.#conn = conn;
-    this.#connProcessing = false;
-    this.#channel = null;
-    this.#msgHandler = null;
-&nbsp;
-    this.#onConnStatusChangedBound = this.#onConnStatusChanged.bind(this);
-    this.#conn.on(Events.Status, this.#onConnStatusChangedBound);
+  constructor(mgr, handler, queues) {
+    this.#mgr = mgr;
+    this.#handler = handler;
+    this.#queues = queues;
+    this.#status = MgrStatus.NotReady;
+    this.#waiters = new Set();
+    this.#closed = false;
   }
 &nbsp;
   /**
-   * To get the queue name.
-   *
-   * @returns {string}
-   */
-  name() {
-    return this.#opts.name;
-  }
-&nbsp;
-  /**
-   * Is the queue a receiver.
-   *
-   * @returns {boolean}
-   */
-  isRecv() {
-    return this.#opts.isRecv;
-  }
-&nbsp;
-  /**
-   * To get the queue status.
-   *
-   * @returns {Status}
+   * @returns {MgrStatus}
    */
   status() {
     return this.#status;
   }
 &nbsp;
   /**
-   * Set the message handler.
-   *
-   * @param {?AmqpQueueMsgHandler} handler
-   * @throws {Error} Wrong arguments.
+   * To update the status from queue statuses and notify the handler if it is changed.
    */
-  setMsgHandler(handler) {
-    if (typeof handler !== DataTypes.Function) {
-      throw Error('the handler is not a function');
-    }
-&nbsp;
-    this.#msgHandler = handler;
-  }
-&nbsp;
-  /**
-   * To connect to the message queue. The `AmqpQueue` will report status with Status.
-   *
-   * @throws {Error} Wrong usage.
-   */
-  connect() {
-    if (this.#opts.isRecv &amp;&amp; !this.#msgHandler) {
-      throw Error(Errors.NoMsgHandler);
-    }
-&nbsp;
-    if (this.#status !== Status.Closed &amp;&amp; this.#status !== Status.Closing) {
-      return;
-    }
-&nbsp;
-    this.#status = Status.Connecting;
-    this.emit(Events.Status, Status.Connecting);
-&nbsp;
-    this.#innerConnect();
-  }
-&nbsp;
-  /**
-   * To close the queue. You can use a callback function to get the result or listen events.
-   *
-   * @param {function} [callback]
-   *   @param {?Error} callback.err
-   */
-  close(callback) {
-    if (typeof callback !== DataTypes.Function) {
-      callback = null;
-    }
-&nbsp;
-    this.#conn.removeListener(Events.Status, this.#onConnStatusChangedBound);
-    if (this.#status === Status.Closing || this.#status === Status.Closed) {
-      if (callback) {
-        return void process.nextTick(() =&gt; callback(null));
-      }
-      return;
-    } else <span class="missing-if-branch" title="if path not taken" >I</span>if (!this.#channel) {
-<span class="cstat-no" title="statement not covered" >      this.#status = Status.Closed;</span>
-<span class="cstat-no" title="statement not covered" >      this.emit(Events.Status, Status.Closed);</span>
-<span class="cstat-no" title="statement not covered" >      if (callback) {</span>
-<span class="cstat-no" title="statement not covered" >        return void process.nextTick(<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >callback(null))</span>;</span>
-      }
+  update() {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (this.#closed) {
 <span class="cstat-no" title="statement not covered" >      return;</span>
     }
-&nbsp;
-    this.#status = Status.Closing;
-    this.emit(Events.Status, Status.Closing);
-&nbsp;
-    this.#channel.close((err) =&gt; {
-      <span class="missing-if-branch" title="else path not taken" >E</span>if (this.#channel) {
-        this.#channel.removeAllListeners();
-        this.#channel = null;
+    const ready = this.#queues.every((q) =&gt; q.status() === Status.Connected);
+    const status = ready ? MgrStatus.Ready : MgrStatus.NotReady;
+    if (this.#status === status) {
+      return;
+    }
+    this.#status = status;
+    <span class="missing-if-branch" title="else path not taken" >E</span>if (ready) {
+      for (const waiter of this.#waiters) {
+        waiter.done(null);
       }
-      this.#status = Status.Closed;
-      this.emit(Events.Status, Status.Closed);
-      if (callback) {
-        return void process.nextTick(() =&gt; callback(err));
+    }
+    callHandler(() =&gt; this.#handler.onStatusChange(this.#mgr, status));
+  }
+&nbsp;
+  /**
+   * To notify the handler with the queue error.
+   *
+   * @param {Error} err
+   */
+  error(err) {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (this.#closed || typeof this.#handler.onError !== DataTypes.Function) {
+<span class="cstat-no" title="statement not covered" >      return;</span>
+    }
+    callHandler(() =&gt; this.#handler.onError(this.#mgr, err));
+  }
+&nbsp;
+  /**
+   * To wait for `Ready`.
+   *
+   * @param {number} [timeoutMillis] Zero or `undefined` means no timeout.
+   * @returns {Promise&lt;void&gt;}
+   * @throws {GmqError} `ConnectTimeout` for the timeout or `NotConnected` for closing.
+   */
+  waitReady(timeoutMillis) {
+    if (timeoutMillis !== undefined &amp;&amp; (!Number.isInteger(timeoutMillis) || timeoutMillis &lt; 0)) {
+      return Promise.reject(Error('`timeoutMillis` is not a non-negative integer'));
+    } else if (this.#closed) {
+      return Promise.reject(new GmqError(GmqErrors.NotConnected));
+    } else if (this.#status === MgrStatus.Ready) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve, reject) =&gt; {
+      const waiter = {
+        timer: null,
+        done: (err) =&gt; {
+          clearTimeout(waiter.timer);
+          this.#waiters.delete(waiter);
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        },
+      };
+      if (timeoutMillis) {
+        waiter.timer = setTimeout(
+          () =&gt; waiter.done(new GmqError(GmqErrors.ConnectTimeout)),
+          timeoutMillis,
+        );
       }
+      this.#waiters.add(waiter);
     });
   }
 &nbsp;
   /**
-   * To send a message (for senders only).
-   *
-   * @param {Buffer} payload The raw data to be sent.
-   * @param {function} callback
-   *   @param {?Error} callback.err
-   * @throws {Error} Wrong arguments.
+   * @returns {boolean} `true` if the manager is closed.
    */
-  sendMsg(payload, callback) {
-    if (!(payload instanceof Buffer)) {
-      throw Error('`payload` is not a Buffer');
-    } else if (typeof callback !== DataTypes.Function) {
-      throw Error('`callback` is not a function');
-    } else if (this.#status !== Status.Connected) {
-      return void process.nextTick(() =&gt; callback(Error(Errors.NotConnected)));
-    } else if (this.#opts.isRecv) {
-      return void process.nextTick(() =&gt; callback(Error(Errors.QueueIsReceiver)));
-    }
-&nbsp;
-    const exchange = this.#opts.broadcast ? this.#opts.name : '';
-    const routingKey = this.#opts.broadcast ? '' : this.#opts.name;
-    if (this.#opts.reliable) {
-      const opts = { mandatory: true, persistent: this.#opts.persistent };
-      this.#channel.publish(exchange, routingKey, payload, opts, (err) =&gt; {
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (err) {
-<span class="cstat-no" title="statement not covered" >          return void callback(err);</span>
-        }
-        callback(null);
-      });
-    } else {
-      this.#channel.publish(exchange, routingKey, payload, { persistent: this.#opts.persistent });
-      // Use `setTimeout` instead of `nextTick` because nextTick may causes too much events to hang
-      // AMQP packets transmission.
-      setTimeout(() =&gt; callback(null), 1);
-    }
+  closed() {
+    return this.#closed;
   }
 &nbsp;
   /**
-   * Use this if the message is processed successfully.
-   *
-   * @param {AmqpMessage} msg
-   * @param {function} callback
-   *   @param {?Error} callback.err
-   * @throws {Error} Wrong usage.
+   * To stop notifying the handler and reject waiters.
    */
-  ack(msg, callback) {
-    if (!msg || typeof msg !== DataTypes.Object || Array.isArray(msg)) {
-      throw Error('`msg` is not an object');
-    } else if (typeof callback !== DataTypes.Function) {
-      throw Error('`callback` is not a function');
-    }
-&nbsp;
-    <span class="missing-if-branch" title="else path not taken" >E</span>if (this.#channel) {
-      this.#channel.ack(msg.meta);
-    }
-    process.nextTick(() =&gt; callback(null));
-  }
-&nbsp;
-  /**
-   * To requeue the message and the broker will send the message in the future.
-   *
-   * @param {AmqpMessage} msg
-   * @param {function} callback
-   *   @param {?Error} callback.err
-   * @throws {Error} Wrong usage.
-   */
-  nack(msg, callback) {
-    if (!msg || typeof msg !== DataTypes.Object || Array.isArray(msg)) {
-      throw Error('`msg` is not an object');
-    } else if (typeof callback !== DataTypes.Function) {
-      throw Error('`callback` is not a function');
-    }
-&nbsp;
-    <span class="missing-if-branch" title="else path not taken" >E</span>if (this.#channel) {
-      this.#channel.nack(msg.meta);
-    }
-    process.nextTick(() =&gt; callback(null));
-  }
-&nbsp;
-  #innerConnect() {
-    if (this.#status !== Status.Connecting || this.#connProcessing) {
-      return;
-    }
-    this.#connProcessing = true;
-&nbsp;
-    if (this.#conn.status() !== Status.Connected) {
-      this.#connProcessing = false;
-      return void setTimeout(() =&gt; this.#innerConnect(), this.#opts.reconnectMillis);
-    }
-    const rawConn = this.#conn.getRawConnection();
-    <span class="missing-if-branch" title="if path not taken" >I</span>if (!rawConn) {
-<span class="cstat-no" title="statement not covered" >      this.#connProcessing = false;</span>
-<span class="cstat-no" title="statement not covered" >      return void setTimeout(<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >this.#innerConnect(),</span> this.#opts.reconnectMillis);</span>
-    }
-&nbsp;
-    const self = this;
-    let channel;
-    async.waterfall(
-      [
-        // Create a channel.
-        function (cb) {
-          const fn = self.#opts.reliable
-            ? rawConn.createConfirmChannel.bind(rawConn)
-            : rawConn.createChannel.bind(rawConn);
-          fn((err, ch) =&gt; {
-            <span class="missing-if-branch" title="if path not taken" >I</span>if (err) {
-<span class="cstat-no" title="statement not covered" >              return void cb(err);</span>
-            }
-            <span class="missing-if-branch" title="if path not taken" >I</span>if (self.#status !== Status.Connecting) {
-<span class="cstat-no" title="statement not covered" >              ch.close(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});</span>
-<span class="cstat-no" title="statement not covered" >              return void cb(Error('closed'));</span>
-            }
-            channel = ch;
-            cb(null);
-          });
-        },
-        // Declare resources for unicast or broadcast.
-        function (cb) {
-          if (self.#opts.broadcast) {
-            self.#createBroadcast(channel, (err, qname) =&gt; cb(err, qname));
-          } else {
-            self.#createUnicast(channel, (err) =&gt; cb(err, self.#opts.name));
-          }
-        },
-        // Set handlers before consuming to prevent `onMessage`.
-        function (qname, cb) {
-          <span class="missing-if-branch" title="if path not taken" >I</span>if (self.#status !== Status.Connecting) {
-<span class="cstat-no" title="statement not covered" >            channel.close(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});</span>
-<span class="cstat-no" title="statement not covered" >            return void cb(Error('closed'));</span>
-          }
-          channel.on('close', self.#onClose.bind(self));
-          channel.on('drain', self.#onDrain.bind(self));
-          channel.on('error', self.#onError.bind(self));
-          channel.on('return', self.#onReturn.bind(self));
-          self.#channel = channel;
-          cb(null, qname);
-        },
-        // Set prefetch and consume the incoming messages.
-        function (qname, cb) {
-          if (!self.#opts.isRecv) {
-            return void cb(null);
-          }
-&nbsp;
-          channel.prefetch(self.#opts.prefetch);
-          channel.consume(qname, self.#innerOnMessage.bind(self), {}, (err) =&gt; cb(err));
-        },
-      ],
-      (err) =&gt; {
-        self.#connProcessing = false;
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (err) {
-<span class="cstat-no" title="statement not covered" >          if (self.#channel) {</span>
-<span class="cstat-no" title="statement not covered" >            self.#channel.removeAllListeners();</span>
-<span class="cstat-no" title="statement not covered" >            self.#channel = null;</span>
-          }
-<span class="cstat-no" title="statement not covered" >          if (self.#status !== Status.Connecting) {</span>
-<span class="cstat-no" title="statement not covered" >            return;</span>
-          }
-<span class="cstat-no" title="statement not covered" >          self.emit(Events.Error, err);</span>
-<span class="cstat-no" title="statement not covered" >          return void setTimeout(<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >self.#innerConnect(),</span> self.#opts.reconnectMillis);</span>
-        }
-&nbsp;
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (self.#status !== Status.Connecting) {
-<span class="cstat-no" title="statement not covered" >          if (self.#channel) {</span>
-<span class="cstat-no" title="statement not covered" >            self.#channel.removeAllListeners();</span>
-<span class="cstat-no" title="statement not covered" >            self.#channel.close(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});</span>
-<span class="cstat-no" title="statement not covered" >            self.#channel = null;</span>
-          }
-<span class="cstat-no" title="statement not covered" >          return;</span>
-        }
-        self.#status = Status.Connected;
-        self.emit(Events.Status, Status.Connected);
-      },
-    );
-  }
-&nbsp;
-  /**
-   * Message handler. `this` is the `AmqpQueue` instance.
-   *
-   * @param {amqplib.Message} msg The raw message from the amqplib library.
-   */
-  #innerOnMessage(msg) {
-    const handler = this.#msgHandler;
-    <span class="missing-if-branch" title="else path not taken" >E</span>if (handler) {
-      handler(this, {
-        payload: msg.content,
-        meta: msg,
-      });
+  close() {
+    this.#closed = true;
+    for (const waiter of this.#waiters) {
+      waiter.done(new GmqError(GmqErrors.NotConnected));
     }
   }
 &nbsp;
-  /**
-   * To create resources for the broadcast queue.
-   *
-   * @param {amqplib.Channel} channel
-   * @param {function} callback
-   *   @param {?Error} callback.err
-   *   @param {string} callback.qname The name of the temporary queue.
-   */
-  #createBroadcast(channel, callback) {
-    const self = this;
-&nbsp;
-    async.waterfall(
-      [
-        // Declare the fanout exchange.
-        function (cb) {
-          const opts = { durable: false };
-          channel.assertExchange(self.#opts.name, amqplibConsts.Fanout, opts, (err) =&gt; cb(err));
-        },
-        // Declare a temporary queue and bind the queue name to the exchange.
-        function (cb) {
-          if (!self.#opts.isRecv) {
-            return void cb(null, '');
-          }
-&nbsp;
-          channel.assertQueue('', { exclusive: true }, (err, q) =&gt; {
-            <span class="missing-if-branch" title="if path not taken" >I</span>if (err) {
-<span class="cstat-no" title="statement not covered" >              return void cb(err);</span>
-            }
-            channel.bindQueue(q.queue, self.#opts.name, '', {}, (err) =&gt; cb(err, q.queue));
-          });
-        },
-      ],
-      (err, qname) =&gt; {
-        callback(err, qname);
-      },
-    );
-  }
-&nbsp;
-  /**
-   * To create resouces for the unicast queue.
-   *
-   * @param {amqplib.Channel} channel
-   * @param {function} callback
-   *   @param {?Error} callback.err
-   */
-  #createUnicast(channel, callback) {
-    channel.assertQueue(this.#opts.name, { durable: true }, (err) =&gt; callback(err));
-  }
-&nbsp;
-  /**
-   * To handle `AmqpConnection` status change events.
-   *
-   * @param {Status} status The latest status of the relative `AmqpConnection`.
-   */
-  #onConnStatusChanged(status) {
-    switch (status) {
-      case Status.Closed:
-      case Status.Closing:
-      case Status.Connecting:
-      case Status.Disconnected:
-        this.#onClose();
-        return;
-      case Status.Connected:
-        return void this.#innerConnect();
-<span class="branch-5 cbranch-no" title="branch not covered" >      default:</span>
-<span class="cstat-no" title="statement not covered" >        return;</span>
-    }
-  }
-&nbsp;
-  #onClose() {
-    if (this.#channel) {
-      this.#channel.removeAllListeners();
-      this.#channel = null;
-    }
-&nbsp;
-    if (
-      this.#status === Status.Closing ||
-      this.#status === Status.Closed ||
-      this.#status === Status.Connecting ||
-      this.#status === Status.Disconnected
-    ) {
-      return;
-    }
-    this.#status = Status.Disconnected;
-    this.emit(Events.Status, Status.Disconnected);
-    setTimeout(() =&gt; {
-      <span class="missing-if-branch" title="else path not taken" >E</span>if (this.#status !== Status.Closing &amp;&amp; this.#status !== Status.Closed) {
-        this.#status = Status.Connecting;
-        this.emit(Events.Status, Status.Connecting);
-        this.#innerConnect();
-      }
-    }, this.#opts.reconnectMillis);
-  }
-&nbsp;
-  #onDrain() {}
-&nbsp;
-  #onError(_err) {}
-&nbsp;
-  #onReturn(_msg) {}
-&nbsp;
-  #opts;
-  /** @type {Status} */
+  #mgr;
+  #handler;
+  /** @type {Array&lt;AmqpQueue|MqttQueue&gt;} */
+  #queues;
+  /** @type {MgrStatus} */
   #status;
-  /** @type {AmqpConnection} */
-  #conn;
-  /**
-   * Processing `#innerConnect`.
-   *
-   * @type {boolean}
-   */
-  #connProcessing;
-  /** @type {amqplib.Channel|amqplib.ConfirmChannel} */
-  #channel;
-  /** @type {AmqpQueueMsgHandler} */
-  #msgHandler;
-  /** @type {OnConnStatusChanged} */
-  #onConnStatusChangedBound;
+  /** @type {Set&lt;{timer: ?NodeJS.Timeout, done: function}&gt;} */
+  #waiters;
+  /** @type {boolean} */
+  #closed;
+}
+&nbsp;
+/**
+ * Utility function to get the message queue connection instance. A new connection will be created
+ * and connected if the key (see `connKey()`) does not exist.
+ *
+ * @private
+ * @param {Map&lt;string, Connection&gt;} connPool
+ * @param {URL} hostUri
+ * @param {Options} opts
+ * @returns {{conn: Connection, key: string}}
+ * @throws {Error} Wrong arguments.
+ */
+function getConnection(connPool, hostUri, opts) {
+  const prefetch = opts.prefetch || DEF_PREFETCH;
+  const key = connKey(hostUri, prefetch);
+  const uri = hostUri.toString();
+&nbsp;
+  let conn = connPool.get(key);
+  if (conn) {
+    return { conn, key };
+  }
+&nbsp;
+  let c;
+  switch (hostUri.protocol) {
+    case 'amqp:':
+    case 'amqps:':
+      c = new gmq.AmqpConnection({ uri, tlsOptions: opts.tlsOptions || undefined });
+      break;
+    case 'mqtt:':
+    case 'mqtts:':
+      c = new gmq.MqttConnection({
+        uri,
+        receiveMaximum: prefetch,
+        tlsOptions: opts.tlsOptions || undefined,
+      });
+      break;
+    default:
+      throw Error(`unsupport scheme ${hostUri.protocol}`);
+  }
+  conn = new Connection(c);
+  connPool.set(key, conn);
+  c.connect();
+  return { conn, key };
+}
+&nbsp;
+/**
+ * Utility function to remove connection from the pool if the reference count meet zero.
+ *
+ * @private
+ * @async
+ * @param {Map&lt;string, Connection&gt;} connPool
+ * @param {string} key
+ * @param {number} count
+ * @returns {Promise&lt;void&gt;}
+ * @throws {SdkError}
+ */
+async function removeConnection(connPool, key, count) {
+  const conn = connPool.get(key);
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!conn) {
+<span class="cstat-no" title="statement not covered" >    return;</span>
+  }
+&nbsp;
+  conn.count -= count;
+  if (conn.count &lt;= 0) {
+    connPool.delete(key);
+    await conn.conn.close();
+  }
+}
+&nbsp;
+/**
+ * To get the key of the connection pool. AMQP uses the URI because each queue has its prefetch.
+ * MQTT also uses the prefetch because it is the receive maximum of the whole connection.
+ *
+ * @private
+ * @param {URL} hostUri
+ * @param {number} prefetch
+ * @returns {string}
+ */
+function connKey(hostUri, prefetch) {
+  if (hostUri.protocol === 'mqtt:' || hostUri.protocol === 'mqtts:') {
+    return `${hostUri.toString()} ${prefetch}`;
+  }
+  return hostUri.toString();
+}
+&nbsp;
+/**
+ * To validate arguments of managers and get the host URI.
+ *
+ * @private
+ * @param {Map&lt;string, Connection&gt;} connPool
+ * @param {URL|string} hostUri
+ * @param {Options} opts
+ * @param {Object} handler
+ * @param {string[]} handlerFns Names of required handler functions.
+ * @returns {URL}
+ * @throws {Error} Wrong arguments.
+ */
+function validateMgrArgs(connPool, hostUri, opts, handler, handlerFns) {
+  if (!(connPool instanceof Map)) {
+    throw Error('`connPool` is not a Connection pool map');
+  }
+  let uri = null;
+  if (hostUri instanceof URL) {
+    uri = hostUri;
+  } else if (typeof hostUri === DataTypes.String &amp;&amp; URL.canParse(hostUri)) {
+    uri = new URL(hostUri);
+  }
+  if (!uri) {
+    throw Error('`hostUri` is not a valid URI');
+  }
+  validateOptions(opts);
+  if (!handler || typeof handler !== DataTypes.Object || Array.isArray(handler)) {
+    throw Error('`handler` is not an object');
+  }
+  for (const name of ['onStatusChange', ...handlerFns]) {
+    if (typeof handler[name] !== DataTypes.Function) {
+      throw Error(`\`handler.${name}\` is not a function`);
+    }
+  }
+  if (handler.onError !== undefined &amp;&amp; typeof handler.onError !== DataTypes.Function) {
+    throw Error('`handler.onError` is not a function');
+  }
+  return uri;
+}
+&nbsp;
+/**
+ * To validate options.
+ *
+ * @private
+ * @param {Options} opts
+ * @throws {Error} Wrong arguments.
+ */
+function validateOptions(opts) {
+  if (!opts || typeof opts !== DataTypes.Object || Array.isArray(opts)) {
+    throw Error('`opts` is not an object');
+  } else if (opts.unitId !== undefined &amp;&amp; typeof opts.unitId !== DataTypes.String) {
+    throw Error('`opts.unitId` is not a string');
+  } else if (opts.unitCode !== undefined &amp;&amp; typeof opts.unitCode !== DataTypes.String) {
+    throw Error('`opts.unitCode` is not a string');
+  } else if (!opts.id || typeof opts.id !== DataTypes.String) {
+    throw Error('`opts.id` is not a non-empty string');
+  } else if (!opts.name || typeof opts.name !== DataTypes.String) {
+    throw Error('`opts.name` is not a non-empty string');
+  } else if (
+    opts.prefetch !== undefined &amp;&amp;
+    (!Number.isInteger(opts.prefetch) || opts.prefetch &lt; 0 || opts.prefetch &gt; 65535)
+  ) {
+    throw Error('`opts.prefetch` is not an integer between 0 and 65535');
+  } else if (opts.persistent !== undefined &amp;&amp; typeof opts.persistent !== DataTypes.Boolean) {
+    throw Error('`opts.persistent` is not a boolean');
+  } else if (opts.sharedPrefix !== undefined &amp;&amp; typeof opts.sharedPrefix !== DataTypes.String) {
+    throw Error('`opts.sharedPrefix` is not a string');
+  } else if (opts.format !== undefined &amp;&amp; !Object.values(Format).includes(opts.format)) {
+    throw Error('`opts.format` is not `json` or `protobuf`');
+  } else if (
+    opts.tlsOptions !== undefined &amp;&amp;
+    opts.tlsOptions !== null &amp;&amp;
+    (typeof opts.tlsOptions !== DataTypes.Object || Array.isArray(opts.tlsOptions))
+  ) {
+    throw Error('`opts.tlsOptions` is not an object');
+  }
+  if ((opts.unitId &amp;&amp; !opts.unitCode) || (!opts.unitId &amp;&amp; opts.unitCode)) {
+    throw Error('`opts.unitId` and `opts.unitCode` must both empty or non-empty');
+  }
+}
+&nbsp;
+/**
+ * The utility function for creating application/network queue. The return object contains:
+ * - `[prefix].[unit].[code].uldata`
+ * - `[prefix].[unit].[code].dldata`
+ * - `[prefix].[unit].[code].dldata-resp`
+ * - `[prefix].[unit].[code].dldata-result`
+ * - `[prefix].[unit].[code].ctrl`
+ *
+ * @private
+ * @param {Connection} conn
+ * @param {Options} opts
+ * @param {string} prefix
+ * @param {bool} isNetwork
+ * @returns {DataMqQueues}
+ * @throws {Error} Wrong parameters.
+ */
+function newDataQueues(conn, opts, prefix, isNetwork) {
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!(conn instanceof Connection)) {
+<span class="cstat-no" title="statement not covered" >    throw Error('`conn` is not a Connection');</span>
+  } else <span class="missing-if-branch" title="if path not taken" >I</span>if (!prefix || typeof prefix !== DataTypes.String) {
+<span class="cstat-no" title="statement not covered" >    throw Error('`prefix` is not a string');</span>
+  } else <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof isNetwork !== DataTypes.Boolean) {
+<span class="cstat-no" title="statement not covered" >    throw Error('`isNetwork` is not a boolean');</span>
+  }
+  validateOptions(opts);
+&nbsp;
+  const isMqtt = conn.conn instanceof MqttConnection;
+  const Queue = isMqtt ? gmq.MqttQueue : gmq.AmqpQueue;
+  const qNamePrefix = `${prefix}.${opts.unitCode || '_'}.${opts.name}`;
+  const newQueue = (suffix, isRecv) =&gt; {
+    const qOpts = { name: `${qNamePrefix}.${suffix}`, isRecv, reliable: true, broadcast: false };
+    if (isMqtt) {
+      qOpts.sharedPrefix = opts.sharedPrefix;
+    } else {
+      qOpts.prefetch = opts.prefetch || DEF_PREFETCH;
+      qOpts.persistent = opts.persistent || false;
+    }
+    return new Queue(qOpts, conn.conn);
+  };
+&nbsp;
+  return {
+    uldata: newQueue('uldata', !isNetwork),
+    dldata: newQueue('dldata', isNetwork),
+    dldataResp: isNetwork ? null : newQueue('dldata-resp', true),
+    dldataResult: newQueue('dldata-result', !isNetwork),
+    ctrl: isNetwork ? newQueue('ctrl', true) : null,
+  };
+}
+&nbsp;
+/**
+ * To watch status and error events of queues and set message handlers.
+ *
+ * @private
+ * @param {MgrState} state
+ * @param {Array&lt;AmqpQueue|MqttQueue&gt;} queues
+ * @param {Map&lt;AmqpQueue|MqttQueue, function(AmqpQueue|MqttQueue, Object): Promise&gt;} msgHandlers
+ */
+function watchQueues(state, queues, msgHandlers) {
+  for (const queue of queues) {
+    queue.on(Events.Status, () =&gt; state.update());
+    queue.on(Events.Error, (err) =&gt; state.error(err));
+    const msgHandler = msgHandlers.get(queue);
+    if (msgHandler) {
+      queue.setMsgHandler(msgHandler);
+    }
+  }
+}
+&nbsp;
+/**
+ * To close queues and remove the connection.
+ *
+ * @private
+ * @param {MgrState} state
+ * @param {Array&lt;AmqpQueue|MqttQueue&gt;} queues
+ * @param {Map&lt;string, Connection&gt;} connPool
+ * @param {string} connKey
+ * @returns {Promise&lt;void&gt;}
+ * @throws {SdkError}
+ */
+async function closeQueues(state, queues, connPool, connKey) {
+  // Closing again must not release the shared connection again.
+  if (state.closed()) {
+    return;
+  }
+  state.close();
+  for (const queue of queues) {
+    queue.removeAllListeners();
+    await queue.close();
+  }
+  await removeConnection(connPool, connKey, queues.length);
+}
+&nbsp;
+/**
+ * To decode the received message and call the handler in the consumer span. The message is
+ * acknowledged if the handler resolves and negatively acknowledged if the handler rejects.
+ * Messages with unknown content types or invalid content are acknowledged and dropped.
+ *
+ * @private
+ * @param {AmqpQueue|MqttQueue} queue
+ * @param {AmqpMessage|MqttMessage} msg
+ * @param {function(Buffer, Format): Object} decode
+ * @param {function(Object): Promise} handle
+ * @returns {Promise&lt;void&gt;}
+ */
+function handleMessage(queue, msg, decode, handle) {
+  return withMqSpan(queue.name(), msg.headers, async () =&gt; {
+    let data;
+    try {
+      const format = formatFromContentType(msg.contentType);
+      if (!format) {
+        throw Error(`unknown content type ${msg.contentType}`);
+      }
+      data = decode(msg.payload, format);
+    } catch (_e) {
+      await msg.ack().catch(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});
+      return;
+    }
+    try {
+      await handle(data);
+    } catch (_e) {
+      await msg.nack().catch(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});
+      return;
+    }
+    await msg.ack().catch(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});
+  });
+}
+&nbsp;
+/**
+ * To call the handler and ignore errors.
+ *
+ * @private
+ * @param {function} fn
+ */
+function callHandler(fn) {
+  try {
+    const result = fn();
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (result &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >typeof result.catch === DataTypes.Function)</span> {
+<span class="cstat-no" title="statement not covered" >      result.catch(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});</span>
+    }
+  } catch (_e) {}
+}
+&nbsp;
+/**
+ * To get the format of the received message. No content type means JSON.
+ *
+ * @param {?string} contentType
+ * @returns {?Format} `null` for unknown content types.
+ */
+function formatFromContentType(contentType) {
+  switch (contentType || '') {
+    case '':
+    case ContentType.Json:
+      return Format.Json;
+    case ContentType.Protobuf:
+    case 'application/protobuf':
+      return Format.Protobuf;
+  }
+  return null;
+}
+&nbsp;
+/**
+ * To check the message size and send the message in the background. The trace context of the
+ * active context is propagated with message headers.
+ *
+ * @private
+ * @param {AmqpQueue|MqttQueue} queue
+ * @param {Format} format
+ * @param {Buffer} payload
+ * @throws {GmqError} `PacketTooLarge`.
+ */
+function sendMsg(queue, format, payload) {
+  const props = { headers: mqHeaders() };
+  if (format === Format.Protobuf) {
+    props.contentType = ContentType.Protobuf;
+  }
+  queue.checkMsgSize(payload.length, props);
+  queue.sendMsg(payload, props).catch(<span class="fstat-no" title="function not covered" >()</span> =&gt; {});
+}
+&nbsp;
+/**
+ * To convert a protobuf 64-bit integer (`number` or `Long`) to `number`.
+ *
+ * @private
+ * @param {number|Object} value
+ * @returns {number}
+ */
+function toNumber(value) {
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof value === DataTypes.Number) {
+<span class="cstat-no" title="statement not covered" >    return value;</span>
+  }
+  return pbUtil.LongBits.from(value).toNumber();
+}
+&nbsp;
+/**
+ * To convert a JSON object to bytes.
+ *
+ * @private
+ * @param {Object} [value]
+ * @returns {Buffer|undefined}
+ */
+function jsonToBytes(value) {
+  return value ? Buffer.from(JSON.stringify(value)) : <span class="branch-1 cbranch-no" title="branch not covered" >undefined;</span>
+}
+&nbsp;
+/**
+ * To convert bytes to a JSON object.
+ *
+ * @private
+ * @param {Buffer} bytes
+ * @returns {Object}
+ * @throws {Error} Not a JSON object.
+ */
+function bytesToJson(bytes) {
+  return validJsonObject(JSON.parse(Buffer.from(bytes).toString()));
+}
+&nbsp;
+/**
+ * @private
+ * @param {*} value
+ * @returns {Object|undefined} `undefined` for `undefined` and `null`.
+ * @throws {Error} Not a JSON object.
+ */
+function validJsonObject(value) {
+  if (value === undefined || value === null) {
+    return undefined;
+  } else if (typeof value !== DataTypes.Object || Array.isArray(value)) {
+    throw Error('not a JSON object');
+  }
+  return value;
+}
+&nbsp;
+/**
+ * To parse the time string.
+ *
+ * @private
+ * @param {string} value
+ * @returns {Date}
+ * @throws {Error} Invalid time.
+ */
+function parseTime(value) {
+  const time = typeof value === DataTypes.String ? new Date(value) : <span class="branch-1 cbranch-no" title="branch not covered" >null;</span>
+  if (!time || Number.isNaN(time.getTime())) {
+    throw Error(`invalid time ${value}`);
+  }
+  return time;
+}
+&nbsp;
+/**
+ * To parse the hexadecimal string.
+ *
+ * @private
+ * @param {string} value
+ * @returns {Buffer}
+ * @throws {Error} Invalid hexadecimal string.
+ */
+function parseHex(value) {
+  if (typeof value !== DataTypes.String || !/^([0-9a-fA-F]{2})*$/.test(value)) {
+    throw Error('invalid hexadecimal string');
+  }
+  return Buffer.from(value, 'hex');
+}
+&nbsp;
+/**
+ * @private
+ * @param {*} value
+ * @param {string} name
+ * @returns {string}
+ * @throws {Error} Not a string.
+ */
+function requireString(value, name) {
+  if (typeof value !== DataTypes.String) {
+    throw Error(`\`${name}\` is not a string`);
+  }
+  return value;
+}
+&nbsp;
+/**
+ * @private
+ * @param {*} value
+ * @param {string} name
+ * @returns {string|undefined}
+ * @throws {Error} Not a string.
+ */
+function optionalString(value, name) {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  return requireString(value, name);
+}
+&nbsp;
+/**
+ * To validate the optional JSON object of sending data.
+ *
+ * @private
+ * @param {*} value
+ * @param {string} name
+ * @throws {Error} Not an object.
+ */
+function validateExtension(value, name) {
+  if (
+    value !== undefined &amp;&amp;
+    value !== null &amp;&amp;
+    (typeof value !== DataTypes.Object || Array.isArray(value))
+  ) {
+    throw Error(`\`${name}\` is not an object`);
+  }
 }
 &nbsp;
 module.exports = {
-  AmqpQueue,
+  MgrState,
+  bytesToJson,
+  closeQueues,
+  getConnection,
+  handleMessage,
+  jsonToBytes,
+  newDataQueues,
+  optionalString,
+  parseHex,
+  parseTime,
+  requireString,
+  sendMsg,
+  toNumber,
+  validJsonObject,
+  validateExtension,
+  validateMgrArgs,
+  watchQueues,
 };
 &nbsp;</pre></td></tr></table></pre>
 
@@ -1699,16 +2020,16 @@ module.exports = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-03-20T14:38:56.266Z
+                at 2026-12-06T07:44:12.653Z
             </div>
-        <script src="../../../prettify.js"></script>
+        <script src="../../prettify.js"></script>
         <script>
             window.onload = function () {
                 prettyPrint();
             };
         </script>
-        <script src="../../../sorter.js"></script>
-        <script src="../../../block-navigation.js"></script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
     </body>
 </html>
     
