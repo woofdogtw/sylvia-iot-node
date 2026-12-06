@@ -3,7 +3,7 @@
 const { AmqpConnection } = require('./lib/amqp-connection');
 const { AmqpQueue } = require('./lib/amqp-queue');
 const constants = require('./lib/constants');
-const { SdkError } = require('./lib/lib');
+const { GmqError, SdkError } = require('./lib/lib');
 const { MqttConnection } = require('./lib/mqtt-connection');
 const { MqttQueue } = require('./lib/mqtt-queue');
 
@@ -27,6 +27,7 @@ module.exports = {
   },
   AmqpConnection,
   AmqpQueue,
+  GmqError,
   MqttConnection,
   MqttQueue,
   SdkError,

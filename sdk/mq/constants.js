@@ -2,6 +2,19 @@
 
 module.exports = {
   /**
+   * Content types of messages.
+   *
+   * @name ContentType
+   * @readonly
+   * @enum {string}
+   */
+  ContentType: {
+    /** JSON messages. Messages without the content type are also JSON. */
+    Json: 'application/json',
+    /** Protobuf messages. */
+    Protobuf: 'application/x-protobuf',
+  },
+  /**
    * Control message operations.
    *
    * @name CtrlOp
@@ -25,8 +38,26 @@ module.exports = {
    */
   Errors: {
     ErrParamCorrId: 'the `correlationId` must be a non-empty string',
+    ErrParamDataId: 'the `dataId` must be a non-empty string',
+    ErrParamAppDev:
+      'one of `deviceId` or [`networkCode`, `networkAddr`] pair must be provided with non-empty string',
+    ErrParamNetDev: '`networkAddr` must be a non-empty string',
+    /** The same as `ErrParamAppDev` for compatibility. */
     ErrParamDev:
-      'one of `device_id` or [`network_code`, `network_addr`] pair must be provided with non-empty string',
+      'one of `deviceId` or [`networkCode`, `networkAddr`] pair must be provided with non-empty string',
+  },
+  /**
+   * Message formats of `Options.format`.
+   *
+   * @name Format
+   * @readonly
+   * @enum {string}
+   */
+  Format: {
+    /** JSON format. */
+    Json: 'json',
+    /** Protobuf format. See `proto/sylvia-iot-sdk.proto` and `mq/msg`. */
+    Protobuf: 'protobuf',
   },
   /**
    * ApplicationMgr/NetworkMgr status.
@@ -36,8 +67,10 @@ module.exports = {
    * @enum {Symbol}
    */
   MgrStatus: {
-    NotReady: Symbol(),
-    Ready: Symbol(),
+    /** One or more queues are not connected. */
+    NotReady: Symbol('NotReady'),
+    /** All queues are connected. */
+    Ready: Symbol('Ready'),
   },
   /**
    * Support application/network host schemes.

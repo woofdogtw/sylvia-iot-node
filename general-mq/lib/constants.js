@@ -6,26 +6,51 @@ module.exports = {
    *
    * @name DataTypes
    * @readonly
-   * @enum {Symbol}
+   * @enum {string}
    */
   DataTypes: {
     /** @memberof DataTypes */
     Boolean: 'boolean',
     Function: 'function',
+    Number: 'number',
     Object: 'object',
     String: 'string',
   },
   /**
-   * Errors.
+   * Error codes of {@link GmqError}. The names are the same as the Rust implementation.
    *
    * @name Errors
    * @readonly
    * @enum {string}
    */
   Errors: {
-    NoMsgHandler: 'no message handler',
-    NotConnected: 'not connected',
-    QueueIsReceiver: 'this queue is a receiver',
+    /**
+     * The confirm of a reliable queue is not received in time. The message may have been
+     * delivered.
+     */
+    ConfirmTimeout: 'ConfirmTimeout',
+    /** The connection or the queue is not connected in time. */
+    ConnectTimeout: 'ConnectTimeout',
+    /**
+     * The connection or the channel is closed before receiving the confirm of a reliable queue.
+     * The message may have been delivered.
+     */
+    ConnectionLost: 'ConnectionLost',
+    /** The broker rejected the message of a reliable queue. */
+    Nacked: 'Nacked',
+    /** The queue does not have the message handler. */
+    NoMsgHandler: 'NoMsgHandler',
+    /**
+     * The connection is not connected or the queue (topic) is not connected
+     * (declared/subscribed).
+     */
+    NotConnected: 'NotConnected',
+    /** The queue is a receiver that cannot send messages. */
+    QueueIsReceiver: 'QueueIsReceiver',
+    /** No receiver can receive the message of a reliable unicast queue. */
+    Unroutable: 'Unroutable',
+    /** The message exceeds the maximum packet size of the connection (MQTT only). */
+    PacketTooLarge: 'PacketTooLarge',
   },
   /**
    * Events.
@@ -35,6 +60,10 @@ module.exports = {
    * @enum {string}
    */
   Events: {
+    /**
+     * Errors of connections and queues. The event is emitted only when there are listeners, so
+     * errors without listeners do not throw.
+     */
     Error: 'error',
     Status: 'status',
   },
@@ -47,10 +76,10 @@ module.exports = {
    * @enum {Symbol}
    */
   Status: {
-    Closing: Symbol(),
-    Closed: Symbol(),
-    Connecting: Symbol(),
-    Connected: Symbol(),
-    Disconnected: Symbol(),
+    Closing: Symbol('Closing'),
+    Closed: Symbol('Closed'),
+    Connecting: Symbol('Connecting'),
+    Connected: Symbol('Connected'),
+    Disconnected: Symbol('Disconnected'),
   },
 };

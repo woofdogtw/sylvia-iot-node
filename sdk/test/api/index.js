@@ -2,37 +2,28 @@
 
 const http = require('./http');
 const user = require('./user');
-const callbackHttp = require('./callback/http');
-const callbackUser = require('./callback/user');
 
-function suite() {
+/**
+ * @param {Variant} variant
+ */
+function suite(variant) {
   return function () {
     describe('http', function () {
-      it('new()', http.testNew);
-      it('new() with wrong options', http.testNewWrong);
-      it('request()', http.testReq);
-      it('request() with error', http.testReqErr);
+      it('new Client()', http.testNew(variant));
+      it('new Client() with wrong options', http.testNewWrong(variant));
+      it('request()', http.testReq(variant));
+      it('request() with error', http.testReqErr(variant));
+      it('request() with a mock server', http.testReqMock(variant));
+      it('newHttpAgent() with timeouts', http.testAgentTimeout(variant));
+      it('newHttpAgent() with TLS', http.testAgentTls(variant));
     });
 
     describe('user', function () {
-      it('get()', user.testGet);
-      it('get() with error', user.testGetErr);
-      it('update()', user.testUpdate);
-      it('update() with error', user.testUpdateErr);
-    });
-
-    describe('callback/http', function () {
-      it('new()', callbackHttp.testNew);
-      it('new() with wrong options', callbackHttp.testNewWrong);
-      it('request()', callbackHttp.testReq);
-      it('request() with error', callbackHttp.testReqErr);
-    });
-
-    describe('callback/user', function () {
-      it('get()', callbackUser.testGet);
-      it('get() with error', callbackUser.testGetErr);
-      it('update()', callbackUser.testUpdate);
-      it('update() with error', callbackUser.testUpdateErr);
+      it('get()', user.testGet(variant));
+      it('get() with error', user.testGetErr(variant));
+      it('update()', user.testUpdate(variant));
+      it('update() with error', user.testUpdateErr(variant));
+      it('get() and update() with a mock server', user.testMock(variant));
     });
   };
 }

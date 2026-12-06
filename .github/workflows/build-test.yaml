@@ -6,36 +6,36 @@ on:
   pull_request:
     branches:
       - main
-env:
-  LCOV_BADGE_VER: v0.2.0
 jobs:
   general-mq-sdk:
     name: Build and test general-mq and sdk
     permissions:
       contents: write
-    runs-on: ubuntu-24.04
-    services:
-      rabbitmq:
-        image: rabbitmq:4.2.5-management-alpine
-        ports:
-          - 5671:5671
-          - 5672:5672
-          - 15672:15672
-      emqx:
-        image: emqx/emqx:6.1.0
-        ports:
-          - 1883:1883
-          - 8883:8883
-          - 18083:18083
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+      - name: Run RabbitMQ with the test certificate
+        run: >
+          docker run -d --rm --name rabbitmq
+          -p 5671:5671 -p 5672:5672 -p 15672:15672
+          -v "$(pwd)/.github/workflows/files/certs":/conf/certs:ro
+          -v "$(pwd)/.github/workflows/files/rabbitmq-tls.conf":/etc/rabbitmq/conf.d/20-tls.conf:ro
+          rabbitmq:4.4.1-management-alpine
+      - name: Run EMQX with the test certificate
+        run: >
+          docker run -d --rm --name emqx
+          -p 1883:1883 -p 8883:8883 -p 18083:18083
+          -e EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE=/conf/certs/server.crt
+          -e EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__KEYFILE=/conf/certs/server.key
+          -v "$(pwd)/.github/workflows/files/certs":/conf/certs:ro
+          emqx/emqx:6.3.3
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
       - name: Install tools
         run: |
-          sudo apt -y install lcov
-          curl -kLO https://github.com/romainreignier/lcov_badge_generator/releases/download/$LCOV_BADGE_VER/lcov_badge_generator
-          chmod +x lcov_badge_generator
-          sudo install lcov_badge_generator /usr/local/bin
           curl -LO https://github.com/woofdogtw/sylvia-iot-core/releases/latest/download/sylvia-iot-core-x86_64.tar.xz
           tar xf sylvia-iot-core-x86_64.tar.xz
       - name: Run sylvia-iot-core with the specified config file
@@ -45,8 +45,18 @@ jobs:
       - name: Install packages
         run: |
           npm install
+      - name: Wait for brokers
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf -u guest:guest http://localhost:15672/api/overview > /dev/null &&
+              curl -sf http://localhost:18083/api/v5/status > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
       - name: Run test - general-mq
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@v4
         env:
           PROJ: "general-mq"
         with:
@@ -55,7 +65,7 @@ jobs:
           command: |
             npm run test -w $PROJ
       - name: Run test - sdk
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@v4
         env:
           PROJ: "sdk"
         with:
@@ -89,3 +99,23 @@ jobs:
         with:
           folder: ./apidocs
           target-folder: docs/apidocs
+  min-node:
+    name: Load modules with the minimum Node.js version
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.15.0"
+      - name: Install packages and load modules
+        run: |
+          node --version
+          npm install
+          node -e "require('./general-mq'); require('./general-mq/lib/callback')"
+          cd sdk
+          for m in api/http api/user api/callback/http api/callback/user middlewares/auth \
+            mq/application mq/network mq/callback/application mq/callback/network telemetry; do
+            node -e "require('./$m')"
+          done

@@ -1,8 +1,11 @@
 {
   "name": "sylvia-iot-node",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "workspaces": [
     "general-mq",
     "sdk"
-  ]
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  }
 }
