@@ -1,18 +1,36 @@
 'use strict';
 
-const gmq = require('general-mq');
-const callbackGmq = require('general-mq/lib/callback');
-
 const api = require('./api');
 const middlewares = require('./middlewares');
 const mq = require('./mq');
-const callbackMq = require('./mq/callback');
+const telemetry = require('./telemetry');
+
+const variants = {
+  api: { http: require('../api/http'), user: require('../api/user'), callback: false },
+  callbackApi: {
+    http: require('../api/callback/http'),
+    user: require('../api/callback/user'),
+    callback: true,
+  },
+  mq: {
+    ApplicationMgr: require('../mq/application').ApplicationMgr,
+    NetworkMgr: require('../mq/network').NetworkMgr,
+    callback: false,
+  },
+  callbackMq: {
+    ApplicationMgr: require('../mq/callback/application').ApplicationMgr,
+    NetworkMgr: require('../mq/callback/network').NetworkMgr,
+    callback: true,
+  },
+};
 
 describe('Integration Test', function () {
-  describe('api', api.suite());
+  describe('api', api.suite(variants.api));
+  describe('api/callback', api.suite(variants.callbackApi));
   describe('middlewares', middlewares.suite());
-  describe('mq - RabbitMQ', mq.suite(gmq.amqp));
-  describe('mq - EMQX', mq.suite(gmq.mqtt));
-  describe('mq/callback - RabbitMQ', callbackMq.suite(callbackGmq.amqp));
-  describe('mq/callback - EMQX', callbackMq.suite(callbackGmq.mqtt));
+  describe('mq - RabbitMQ', mq.suite('amqp', variants.mq));
+  describe('mq - EMQX', mq.suite('mqtt', variants.mq));
+  describe('mq/callback - RabbitMQ', mq.suite('amqp', variants.callbackMq));
+  describe('mq/callback - EMQX', mq.suite('mqtt', variants.callbackMq));
+  describe('telemetry', telemetry.suite());
 });

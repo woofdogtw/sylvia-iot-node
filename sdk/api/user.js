@@ -1,10 +1,9 @@
 'use strict';
 
-const { SdkError } = require('general-mq');
-const { DataTypes } = require('general-mq/lib/constants');
+const { DataTypes } = require('general-mq').constants;
 
 const { ErrorCode, HttpMethod } = require('./constants');
-const { Client } = require('./http');
+const { ApiError, Client } = require('./http');
 
 /**
  * @typedef {Object} GetResData
@@ -20,9 +19,10 @@ const { Client } = require('./http');
 
 /**
  * @typedef {Object} PatchReqData
- * @property {string} [password]
- * @property {string} [name]
- * @property {Object} [info]
+ * @property {string} [password] Empty will not change the original setting.
+ * @property {string} [name] The display name. `undefined` will not change the setting. Empty
+ *           string overwrites the original setting.
+ * @property {Object} [info] `undefined` will not change the original setting.
  */
 
 /**
@@ -30,25 +30,25 @@ const { Client } = require('./http');
  *
  * @async
  * @param {Client} client
- * @param {function} callback
  * @returns {Promise<GetResData>}
  * @throws {Error} Wrong arguments.
- * @throws {SdkError}
+ * @throws {ApiError} `err_rsc` for request errors, `err_unknown` for invalid responses, or the
+ *         error response of the API.
  */
 async function get(client) {
   if (!(client instanceof Client)) {
     throw Error('`client` is not a Client');
   }
 
-  const res = await client.request(HttpMethod.Get, '/api/v1/user');
-  if (res.status !== 200) {
-    throw new SdkError({ code: ErrorCode.Rsc, message: JSON.stringify(res.body) });
+  const body = await doRequest(client, HttpMethod.Get, '/api/v1/user', undefined, 200);
+  const data = body && body.data;
+  if (!data || typeof data !== DataTypes.Object) {
+    throw new ApiError(ErrorCode.Unknown, 'invalid response without data');
   }
-  const data = res.body.data;
-  data.createdAt = new Date(data.createdAt);
-  data.modifiedAt = new Date(data.modifiedAt);
+  data.createdAt = parseTime(data.createdAt);
+  data.modifiedAt = parseTime(data.modifiedAt);
   if (data.verifiedAt) {
-    data.verifiedAt = new Date(data.verifiedAt);
+    data.verifiedAt = parseTime(data.verifiedAt);
   }
   return data;
 }
@@ -59,8 +59,10 @@ async function get(client) {
  * @async
  * @param {Client} client
  * @param {PatchReqData} data
+ * @returns {Promise<void>}
  * @throws {Error} Wrong arguments.
- * @throws {SdkError}
+ * @throws {ApiError} `err_rsc` for request errors, `err_unknown` for invalid responses, or the
+ *         error response of the API.
  */
 async function update(client, data) {
   if (!(client instanceof Client)) {
@@ -69,10 +71,47 @@ async function update(client, data) {
     throw Error('`data` is not an object');
   }
 
-  const res = await client.request(HttpMethod.Patch, '/api/v1/user', { data });
-  if (res.status !== 204) {
-    throw new SdkError({ code: ErrorCode.Rsc, message: JSON.stringify(res.body) });
+  await doRequest(client, HttpMethod.Patch, '/api/v1/user', { data }, 204);
+}
+
+/**
+ * To do the request and convert errors to `ApiError`. This uses `Client.prototype.request` so the
+ * callback client also works.
+ *
+ * @param {Client} client
+ * @param {string} method
+ * @param {string} apiPath
+ * @param {Object} [body]
+ * @param {number} expectStatus
+ * @returns {Promise<Object|Array|Buffer>} The response body.
+ * @throws {ApiError}
+ */
+async function doRequest(client, method, apiPath, body, expectStatus) {
+  let res;
+  try {
+    res = await Client.prototype.request.call(client, method, apiPath, body);
+  } catch (err) {
+    throw new ApiError(ErrorCode.Rsc, err.message, { cause: err });
   }
+  if (res.status === expectStatus) {
+    return res.body;
+  } else if (res.body && typeof res.body.code === DataTypes.String) {
+    throw new ApiError(res.body.code, res.body.message);
+  }
+  throw new ApiError(ErrorCode.Unknown, `unexpected response with status ${res.status}`);
+}
+
+/**
+ * @param {string} value
+ * @returns {Date}
+ * @throws {ApiError}
+ */
+function parseTime(value) {
+  const time = new Date(value);
+  if (typeof value !== DataTypes.String || Number.isNaN(time.getTime())) {
+    throw new ApiError(ErrorCode.Unknown, `invalid time ${value}`);
+  }
+  return time;
 }
 
 module.exports = {

@@ -2,792 +2,449 @@
 
 const assert = require('assert');
 
-const gmq = require('general-mq');
-const { AmqpConnection, AmqpQueue, MqttConnection, MqttQueue } = gmq;
-const { Events, Status } = gmq.constants;
+const { SpanKind } = require('@opentelemetry/api');
 
+const { GmqError } = require('general-mq');
+const { Errors: GmqErrors, Status } = require('general-mq').constants;
+
+const { ContentType, Format, MgrStatus } = require('../../mq/constants');
 const {
-  ApplicationMgr,
-  AppUlData,
-  AppDlData,
-  AppDlDataResp,
-  AppDlDataResult,
-  OnAppUlData,
-  OnAppDlDataResp,
-  OnAppDlDataResult,
-} = require('../../mq/application');
-const mqSdkLib = require('../../mq/lib');
-const { MgrStatus } = require('../../mq/constants');
+  sylvia_iot: {
+    sdk: { v1: msg },
+  },
+} = require('../../mq/msg/sylvia-iot-sdk');
+const lib = require('../lib');
+const mqLib = require('./lib');
 
-const lib = require('./lib');
-const { connHostUri, SHARED_PREFIX } = lib;
+const { state } = mqLib;
 
-class TestHandler {
+const QUEUE_PREFIX = 'broker.application.unit_code.code_application.';
+const DATA_FNS = ['onUlData', 'onDlDataResp', 'onDlDataResult'];
+
+/**
+ * The test handler that NACKs the first data of each kind.
+ */
+class AppTestHandler {
   constructor() {
     this.statusChanged = false;
-    this.recvUlData = [];
-    this.recvDlDataResp = [];
-    this.recvDlDataResult = [];
-    this.isUlDataRecv = false;
-    this.isDlDataRespRecv = false;
-    this.isDlDataResultRecv = false;
+    this.statuses = [];
+    this.errors = [];
+    this.ulData = [];
+    this.dlDataResp = [];
+    this.dlDataResult = [];
+    this.traceIds = [];
+    this.nacked = { ul: false, resp: false, result: false };
   }
 
-  /** @type {OnAppUlData} */
-  onUlData(_mgr, data, callback) {
-    if (!this.isUlDataRecv) {
-      this.isUlDataRecv = true;
-      // test AMQP NACK.
-      return void callback(Error(''));
+  onStatusChange(_mgr, status) {
+    this.statusChanged = true;
+    this.statuses.push(status);
+  }
+
+  onError(_mgr, err) {
+    this.errors.push(err);
+  }
+
+  async onUlData(_mgr, data) {
+    if (!this.nacked.ul) {
+      this.nacked.ul = true;
+      throw Error('test NACK');
     }
-
-    this.recvUlData.push(data);
-    callback(null);
+    this.ulData.push(data);
+    this.traceIds.push(mqLib.activeTraceId());
   }
 
-  /** @type {OnAppDlDataResp} */
-  onDlDataResp(_mgr, data, callback) {
-    if (!this.isDlDataRespRecv) {
-      this.isDlDataRespRecv = true;
-      // test AMQP NACK.
-      return void callback(Error(''));
+  async onDlDataResp(_mgr, data) {
+    if (!this.nacked.resp) {
+      this.nacked.resp = true;
+      throw Error('test NACK');
     }
-
-    this.recvDlDataResp.push(data);
-    callback(null);
+    this.dlDataResp.push(data);
   }
 
-  /** @type {OnAppDlDataResult} */
-  onDlDataResult(_mgr, data, callback) {
-    if (!this.isDlDataResultRecv) {
-      this.isDlDataResultRecv = true;
-      // test AMQP NACK.
-      return void callback(Error(''));
+  async onDlDataResult(_mgr, data) {
+    if (!this.nacked.result) {
+      this.nacked.result = true;
+      throw Error('test NACK');
     }
-
-    this.recvDlDataResult.push(data);
-    callback(null);
+    this.dlDataResult.push(data);
   }
 
-  /** @type {boolean} */
-  statusChanged;
-  /** @type {AppUlData[]} */
-  recvUlData;
-  /** @type {AppDlDataResp[]} */
-  recvDlDataResp;
-  /** @type {AppDlDataResult[]} */
-  recvDlDataResult;
-  /** @type {boolean} */
-  isUlDataRecv;
-  /** @type {boolean} */
-  isDlDataRespRecv;
-  /** @type {boolean} */
-  isDlDataResultRecv;
+  /** @returns {Object} The handler of the variant. */
+  variant() {
+    return mqLib.toVariantHandler(this, DATA_FNS);
+  }
+}
+
+/** @returns {Options} The default options for tests. */
+function appOpts() {
+  return {
+    unitId: 'unit_id',
+    unitCode: 'unit_code',
+    id: 'id_application',
+    name: 'code_application',
+    sharedPrefix: mqLib.SHARED_PREFIX,
+  };
 }
 
 /**
- * @typedef {Object} Engine
- * @property {AmqpConnection|MqttConnection} Connection
- * @property {AmqpQueue|MqttQueue} Queue
+ * @param {Options} [opts]
+ * @param {AppTestHandler} [handler]
+ * @returns {Promise<ApplicationMgr>}
  */
+function newAppMgr(opts, handler) {
+  return mqLib.newMgr(
+    state.variant.ApplicationMgr,
+    opts || appOpts(),
+    (handler || new AppTestHandler()).variant(),
+  );
+}
 
 /**
  * Test new managers with default options.
- *
- * @param {Engine} engine
  */
-function newDefault(engine) {
-  return async function () {
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: () => {},
-      onDlDataResp: () => {},
-      onDlDataResult: () => {},
-    };
+async function newDefault() {
+  const handler = new AppTestHandler();
+  const mgr = new state.variant.ApplicationMgr(
+    state.connPool,
+    mqLib.hostUri(),
+    appOpts(),
+    handler.variant(),
+  );
+  state.mgrs.push(mgr);
+  assert.strictEqual(mgr.unitId(), 'unit_id');
+  assert.strictEqual(mgr.unitCode(), 'unit_code');
+  assert.strictEqual(mgr.id(), 'id_application');
+  assert.strictEqual(mgr.name(), 'code_application');
+  assert.ok(await lib.waitFor(() => handler.statusChanged), 'status not changed');
+  assert.strictEqual(mgr.status(), MgrStatus.Ready);
+  assert.deepStrictEqual(handler.statuses, [MgrStatus.Ready]);
+  assert.deepStrictEqual(mgr.mqStatus(), {
+    uldata: Status.Connected,
+    dldata: Status.Connected,
+    dldataResp: Status.Connected,
+    dldataResult: Status.Connected,
+    ctrl: Status.Closed,
+  });
 
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    assert.ok(mgr);
-    lib.appMgrs.push(mgr);
-
-    assert.strictEqual(mgr.unitId(), 'unit_id');
-    assert.strictEqual(mgr.unitCode(), 'unit_code');
-    assert.strictEqual(mgr.id(), 'id_application');
-    assert.strictEqual(mgr.name(), 'code_application');
-    assert.strictEqual(mgr.status(), MgrStatus.NotReady);
-
-    await new Promise((resolve) => {
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          const mgrStatus = mgr.status();
-          assert.strictEqual(mgrStatus, MgrStatus.Ready, 'manager not ready');
-          const qStatus = mgr.mqStatus();
-          assert.strictEqual(qStatus.uldata, Status.Connected, 'uldata not connected');
-          assert.strictEqual(qStatus.dldata, Status.Connected, 'dldata not connected');
-          assert.strictEqual(qStatus.dldataResp, Status.Connected, 'dldataResp not connected');
-          assert.strictEqual(qStatus.dldataResult, Status.Connected, 'dldataResult not connected');
-          resolve();
-        }
-      });
-    });
-  };
+  // The host URI can be a string and the connection is shared.
+  const opts = { ...appOpts(), name: 'code_application2' };
+  const mgr2 = new state.variant.ApplicationMgr(
+    state.connPool,
+    `${state.engine}://localhost`,
+    opts,
+    handler.variant(),
+  );
+  state.mgrs.push(mgr2);
+  await mqLib.waitReady(mgr2, lib.WAIT_TIMEOUT);
+  assert.strictEqual(state.connPool.size, 1);
+  assert.strictEqual([...state.connPool.values()][0].count, 8);
 }
 
 /**
  * Test new managers with manual options.
- *
- * @param {Engine} engine
  */
-function newManual(engine) {
-  return async function () {
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: () => {},
-      onDlDataResp: () => {},
-      onDlDataResult: () => {},
-    };
+async function newManual() {
+  const handler = new AppTestHandler();
+  const opts = { ...appOpts(), prefetch: 1, persistent: true, format: Format.Protobuf };
+  const mgr = await newAppMgr(opts, handler);
 
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      prefetch: 0,
-      persistent: false,
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    assert.ok(mgr);
-    lib.appMgrs.push(mgr);
-
-    const opts2 = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      prefetch: 1,
-      persistent: true,
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr2 = new ApplicationMgr(connPool, hostUri, opts2, handlers);
-    assert.ok(mgr2);
-    lib.appMgrs.push(mgr2);
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            resolve();
-          }
-        }
-      });
-      mgr2.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            resolve();
-          }
-        }
-      });
-    });
-  };
+  // Managers with different prefetch values use different MQTT connections.
+  const opts2 = { ...appOpts(), name: 'code_application2', prefetch: 2, persistent: false };
+  const mgr2 = await newAppMgr(opts2, handler);
+  assert.strictEqual(state.connPool.size, state.engine === 'mqtt' ? 2 : 1);
+  await mqLib.closeMgr(mgr2);
+  state.mgrs.splice(state.mgrs.indexOf(mgr2), 1);
+  assert.strictEqual(state.connPool.size, 1);
+  assert.strictEqual(mgr.status(), MgrStatus.Ready);
 }
 
 /**
  * Test new managers with wrong options.
- *
- * @param {Engine} engine
  */
-function newWrongOpts(engine) {
-  return async function () {
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: () => {},
-      onDlDataResp: () => {},
-      onDlDataResult: () => {},
-    };
+async function newWrongOpts() {
+  const { ApplicationMgr } = state.variant;
+  const handler = new AppTestHandler().variant();
+  const uri = mqLib.hostUri();
+  const pool = new Map();
 
-    assert.throws(() => {
-      new ApplicationMgr({});
-    });
-    assert.throws(() => new ApplicationMgr(connPool, 'url'));
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, null));
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, { unitId: '' }));
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, { unitId: 'unit_id' }, null));
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, { unitId: 'unit_id' }, {}));
-    assert.throws(
-      () =>
-        new ApplicationMgr(connPool, new URL('tcp://localhost'), { unitId: 'unit_id' }, handlers)
-    );
-    const opts = {
-      unitId: 1,
-    };
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    opts.unitId = 'unit_id';
-    opts.unitCode = 1;
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    opts.unitCode = 'unit_code';
-    opts.id = '';
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    opts.id = 'id';
-    opts.name = '';
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    opts.name = 'code';
-    opts.unitCode = '';
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    opts.unitCode = 'unit_code';
-    opts.prefetch = 65536;
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    delete opts.prefetch;
-    opts.persistent = 0;
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    delete opts.persistent;
-    opts.sharedPrefix = null;
-    assert.throws(() => new ApplicationMgr(connPool, hostUri, opts, handlers));
-    delete opts.sharedPrefix;
-
-    // The following cases are only used for more coverage. The real world usage will never happen.
-    const conn = mqSdkLib.getConnection(connPool, hostUri);
-    assert.throws(() => mqSdkLib.newDataQueues({}));
-    assert.throws(() => mqSdkLib.newDataQueues(conn, null));
-    assert.throws(() => mqSdkLib.newDataQueues(conn, {}, ''));
-    assert.throws(() => mqSdkLib.newDataQueues(conn, {}, 'prefix', 0));
-    assert.throws(() => new mqSdkLib.Connection({}));
-    await mqSdkLib.removeConnection(connPool, new URL('tcp://localhost'), 0);
-  };
+  assert.throws(() => new ApplicationMgr(null, uri, appOpts(), handler));
+  assert.throws(() => new ApplicationMgr(pool, null, appOpts(), handler));
+  assert.throws(() => new ApplicationMgr(pool, ':://', appOpts(), handler));
+  assert.throws(() => new ApplicationMgr(pool, uri, null, handler));
+  assert.throws(() => new ApplicationMgr(pool, uri, appOpts(), null));
+  for (const name of ['onStatusChange', ...DATA_FNS]) {
+    assert.throws(() => new ApplicationMgr(pool, uri, appOpts(), { ...handler, [name]: 1 }), name);
+  }
+  assert.throws(() => new ApplicationMgr(pool, uri, appOpts(), { ...handler, onError: 1 }));
+  for (const opts of [
+    {},
+    { unitCode: 'unit_code' },
+    { unitId: 'unit_id' },
+    { unitId: 'unit_id', unitCode: 'unit_code' },
+    { unitId: 'unit_id', unitCode: 'unit_code', id: 'id_application' },
+    { ...appOpts(), unitId: '' },
+    { ...appOpts(), unitId: 1 },
+    { ...appOpts(), unitCode: 1 },
+    { ...appOpts(), prefetch: 65536 },
+    { ...appOpts(), prefetch: 1.5 },
+    { ...appOpts(), persistent: 1 },
+    { ...appOpts(), sharedPrefix: 1 },
+    { ...appOpts(), format: 'xml' },
+    { ...appOpts(), tlsOptions: [] },
+  ]) {
+    assert.throws(() => new ApplicationMgr(pool, uri, opts, handler), JSON.stringify(opts));
+  }
+  assert.throws(() => new ApplicationMgr(pool, 'http://localhost', appOpts(), handler));
+  assert.strictEqual(pool.size, 0);
 }
 
 /**
  * Test `close()`.
- *
- * @param {Engine} engine
  */
-function close(engine) {
-  return async function () {
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: () => {},
-      onDlDataResp: () => {},
-      onDlDataResult: () => {},
-    };
+async function close() {
+  const handler = new AppTestHandler();
+  const mgr = await newAppMgr(appOpts(), handler);
+  const statusCount = handler.statuses.length;
+  await mqLib.closeMgr(mgr);
+  state.mgrs.splice(state.mgrs.indexOf(mgr), 1);
+  assert.strictEqual(state.connPool.size, 0);
+  // No notifications after closing.
+  await lib.sleep(100);
+  assert.strictEqual(handler.statuses.length, statusCount);
+}
 
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    assert.ok(mgr);
-    lib.netMgrs.push(mgr);
-    await new Promise((resolve, reject) => {
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          mgr.close().then(resolve).catch(reject);
-        }
-      });
-    });
-  };
+/**
+ * Test `waitReady()`.
+ */
+async function waitReady() {
+  const handler = new AppTestHandler();
+  const mgr = await newAppMgr(appOpts(), handler);
+  await mqLib.waitReady(mgr);
+  await mqLib.waitReady(mgr, 0);
+  await assert.rejects(mqLib.waitReady(mgr, -1));
+
+  // Not connected brokers.
+  const mgr2 = new state.variant.ApplicationMgr(
+    state.connPool,
+    mqLib.hostUri('localhost:1'),
+    appOpts(),
+    handler.variant(),
+  );
+  state.mgrs.push(mgr2);
+  assert.strictEqual(mgr2.status(), MgrStatus.NotReady);
+  await assert.rejects(
+    mqLib.waitReady(mgr2, 100),
+    (err) => err instanceof GmqError && err.code === GmqErrors.ConnectTimeout,
+  );
+  // Closing rejects waiting.
+  const wait = mqLib.waitReady(mgr2);
+  await mqLib.closeMgr(mgr2);
+  state.mgrs.splice(state.mgrs.indexOf(mgr2), 1);
+  await assert.rejects(wait, (err) => err.code === GmqErrors.NotConnected);
+  await assert.rejects(mqLib.waitReady(mgr2), (err) => err.code === GmqErrors.NotConnected);
+}
+
+/**
+ * Test `onError()` with a queue declaration error of RabbitMQ.
+ */
+async function onError() {
+  if (state.engine !== 'amqp') {
+    return;
+  }
+  // Create a queue with different arguments to make the declaration of the manager fail.
+  await lib.putRabbitmqQueue(`${QUEUE_PREFIX}uldata`, {
+    durable: true,
+    arguments: { 'x-max-length': 10 },
+  });
+  const handler = new AppTestHandler();
+  const mgr = await mqLib.newMgr(state.variant.ApplicationMgr, appOpts(), handler.variant(), false);
+  assert.ok(await lib.waitFor(() => handler.errors.length > 0), 'no errors');
+  assert.strictEqual(mgr.status(), MgrStatus.NotReady);
 }
 
 /**
  * Test receiving uldata.
  *
- * @param {Engine} engine
+ * @param {Format} format
  */
-function uldata(engine) {
+function uldata(format) {
   return async function () {
-    const now = new Date();
-    const testHandler = new TestHandler();
+    const handler = new AppTestHandler();
+    const mgr = await newAppMgr(appOpts(), handler);
+    const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}uldata`, false);
 
-    /** @type {AppUlData} */
-    let data1;
-    /** @type {AppUlData} */
-    let data2;
-    /** @type {AppUlData} */
-    let data3;
-
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-
-    lib.appNetConn = await lib.newConnection(engine);
-    const qOpts = {
-      name: 'broker.application.unit_code.code_application.uldata',
-      isRecv: false,
-      reliable: true,
-      broadcast: false,
-    };
-    const queue = new engine.Queue(qOpts, lib.appNetConn.conn);
-    lib.appNetQueues.push(queue);
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.on(Events.Status, (status) => {
-        if (status === Status.Connected) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.connect();
-    });
-
-    data1 = {
-      dataId: '1',
-      time: now.toISOString(),
-      pub: new Date(now.getTime() + 1).toISOString(),
-      deviceId: 'device_id1',
-      networkId: 'network_id1',
-      networkCode: 'network_code1',
-      networkAddr: 'network_addr1',
-      isPublic: true,
-      data: '01',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data1)));
-    data2 = {
-      dataId: '2',
-      time: new Date(now.getTime() + 1).toISOString(),
-      pub: new Date(now.getTime() + 2).toISOString(),
-      deviceId: 'device_id2',
-      networkId: 'network_id2',
-      networkCode: 'network_code2',
-      networkAddr: 'network_addr2',
-      isPublic: false,
-      data: '02',
-      extension: { key: 'value' },
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data2)));
-    data3 = {
-      dataId: '3',
-      time: new Date(now.getTime() + 2).toISOString(),
-      pub: new Date(now.getTime() + 3).toISOString(),
-      deviceId: 'device_id3',
-      networkId: 'network_id3',
-      networkCode: 'network_code3',
-      networkAddr: 'network_addr3',
-      isPublic: false,
-      data: '',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data3)));
-
-    const expectCount = engine === gmq.amqp ? 3 : 2;
-    for (let i = 0; i < 100; i++) {
-      if (testHandler.recvUlData.length === expectCount) {
-        break;
+    const now = Date.now();
+    const datas = [
+      { dataId: '1', time: now, pub: now + 1, isPublic: true, data: Buffer.from([1]) },
+      {
+        dataId: '2',
+        time: now + 1,
+        pub: now + 2,
+        isPublic: false,
+        data: Buffer.from([2]),
+        extension: { key: 'value' },
+      },
+      { dataId: '3', time: now + 2, pub: now + 3, isPublic: true, data: Buffer.alloc(0) },
+    ];
+    for (const d of datas) {
+      const common = {
+        dataId: d.dataId,
+        deviceId: `device_id${d.dataId}`,
+        networkId: `network_id${d.dataId}`,
+        networkCode: `network_code${d.dataId}`,
+        networkAddr: `network_addr${d.dataId}`,
+        isPublic: d.isPublic,
+        profile: 'profile',
+      };
+      if (format === Format.Protobuf) {
+        const payload = msg.ApplicationUlData.encode({
+          ...common,
+          time: d.time,
+          pub: d.pub,
+          data: d.data,
+          extension: d.extension ? Buffer.from(JSON.stringify(d.extension)) : undefined,
+        }).finish();
+        await mqLib.brokerSend(queue, Buffer.from(payload), ContentType.Protobuf);
+      } else {
+        await mqLib.brokerSend(queue, {
+          ...common,
+          time: new Date(d.time).toISOString(),
+          pub: new Date(d.pub).toISOString(),
+          data: d.data.toString('hex'),
+          extension: d.extension,
+        });
       }
-      await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    assert.strictEqual(
-      testHandler.recvUlData.length,
-      expectCount,
-      `receive ${testHandler.recvUlData.length}/${expectCount} data`
+
+    const expectCount = mqLib.expectCountAfterNack(datas.length);
+    assert.ok(
+      await lib.waitFor(() => handler.ulData.length >= expectCount),
+      `received ${handler.ulData.length}/${expectCount}`,
     );
-
-    for (let i = 0; i < expectCount; i++) {
-      const data = testHandler.recvUlData.pop();
-      assert.ok(data, `only receive ${i}/${expectCount} data`);
-      const dataId = data.dataId;
-      assert.ok(['1', '2', '3'].includes(dataId), `unexpected dataId ${dataId}`);
-      if (dataId === '1') {
-        assert.strictEqual(engine, gmq.amqp, 'data1 wrong engine');
-        assert.strictEqual(
-          data.time.getTime(),
-          now.getTime(),
-          `data1.time ${data.time.toISOString()} eq ${now}.toISOString()`
-        );
-        assert.strictEqual(
-          data.pub.getTime(),
-          now.getTime() + 1,
-          `data1.pub ${data.pub.toISOString()} eq ${new Date(now.getTime() + 1).toISOString()}`
-        );
-        assert.strictEqual(
-          data.deviceId,
-          data1.deviceId,
-          `data1.deviceId ${data.deviceId} eq ${data1.deviceId}`
-        );
-        assert.strictEqual(
-          data.networkId,
-          data1.networkId,
-          `data1.networkId ${data.networkId} eq ${data1.networkId}`
-        );
-        assert.strictEqual(
-          data.networkCode,
-          data1.networkCode,
-          `data1.networkCode ${data.networkCode} eq ${data1.networkCode}`
-        );
-        assert.strictEqual(
-          data.networkAddr,
-          data1.networkAddr,
-          `data1.networkAddr ${data.networkAddr} eq ${data1.networkAddr}`
-        );
-        assert.strictEqual(
-          data.isPublic,
-          data1.isPublic,
-          `data1.isPublic ${data.isPublic} eq ${data1.isPublic}`
-        );
-        assert.strictEqual(
-          data.data.toString('hex'),
-          data1.data,
-          `data1.data ${data.data.toString('hex')} eq ${data1.data}`
-        );
-        assert.deepStrictEqual(
-          data.extension,
-          data1.extension,
-          `data1.extension ${data.extension} eq ${data1.extension}`
-        );
-      } else if (dataId === '2') {
-        assert.strictEqual(
-          data.time.getTime(),
-          now.getTime() + 1,
-          `data2.time ${data.time.toISOString()} eq ${new Date(now.getTime() + 1).toISOString()}`
-        );
-        assert.strictEqual(
-          data.pub.getTime(),
-          now.getTime() + 2,
-          `data2.pub ${data.pub.toISOString()} eq ${new Date(now.getTime() + 2).toISOString()}`
-        );
-        assert.strictEqual(
-          data.deviceId,
-          data2.deviceId,
-          `data2.deviceId ${data.deviceId} eq ${data2.deviceId}`
-        );
-        assert.strictEqual(
-          data.networkId,
-          data2.networkId,
-          `data2.networkId ${data.networkId} eq ${data2.networkId}`
-        );
-        assert.strictEqual(
-          data.networkCode,
-          data2.networkCode,
-          `data2.networkCode ${data.networkCode} eq ${data2.networkCode}`
-        );
-        assert.strictEqual(
-          data.networkAddr,
-          data2.networkAddr,
-          `data2.networkAddr ${data.networkAddr} eq ${data2.networkAddr}`
-        );
-        assert.strictEqual(
-          data.isPublic,
-          data2.isPublic,
-          `data2.isPublic ${data.isPublic} eq ${data2.isPublic}`
-        );
-        assert.strictEqual(
-          data.data.toString('hex'),
-          data2.data,
-          `data2.data ${data.data.toString('hex')} eq ${data2.data}`
-        );
-        assert.deepStrictEqual(
-          data.extension,
-          data2.extension,
-          `data2.extension ${data.extension} eq ${data2.extension}`
-        );
-      } else if (dataId === '3') {
-        assert.strictEqual(
-          data.time.getTime(),
-          now.getTime() + 2,
-          `data3.time ${data.time.toISOString()} eq ${new Date(now.getTime() + 2).toISOString()}`
-        );
-        assert.strictEqual(
-          data.pub.getTime(),
-          now.getTime() + 3,
-          `data3.pub ${data.pub.toISOString()} eq ${new Date(now.getTime() + 3).toISOString()}`
-        );
-        assert.strictEqual(
-          data.deviceId,
-          data3.deviceId,
-          `data3.deviceId ${data.deviceId} eq ${data3.deviceId}`
-        );
-        assert.strictEqual(
-          data.networkId,
-          data3.networkId,
-          `data3.networkId ${data.networkId} eq ${data3.networkId}`
-        );
-        assert.strictEqual(
-          data.networkCode,
-          data3.networkCode,
-          `data3.networkCode ${data.networkCode} eq ${data3.networkCode}`
-        );
-        assert.strictEqual(
-          data.networkAddr,
-          data3.networkAddr,
-          `data3.networkAddr ${data.networkAddr} eq ${data3.networkAddr}`
-        );
-        assert.strictEqual(
-          data.isPublic,
-          data3.isPublic,
-          `data3.isPublic ${data.isPublic} eq ${data3.isPublic}`
-        );
-        assert.strictEqual(
-          data.data.toString('hex'),
-          data3.data,
-          `data3.data ${data.data.toString('hex')} eq ${data3.data}`
-        );
-        assert.deepStrictEqual(
-          data.extension,
-          data3.extension,
-          `data3.extension ${data.extension} eq ${data3.extension}`
-        );
+    for (const data of handler.ulData) {
+      const idx = datas.findIndex((d) => d.dataId === data.dataId);
+      assert.notStrictEqual(idx, -1, `receive wrong data ${data.dataId}`);
+      if (idx === 0) {
+        assert.strictEqual(state.engine, 'amqp');
       }
+      const d = datas[idx];
+      assert.deepStrictEqual(data, {
+        dataId: d.dataId,
+        time: new Date(d.time),
+        pub: new Date(d.pub),
+        deviceId: `device_id${d.dataId}`,
+        networkId: `network_id${d.dataId}`,
+        networkCode: `network_code${d.dataId}`,
+        networkAddr: `network_addr${d.dataId}`,
+        isPublic: d.isPublic,
+        data: d.data,
+        extension: d.extension,
+      });
     }
+    assert.strictEqual(mgr.status(), MgrStatus.Ready);
   };
 }
 
 /**
  * Test receiving uldata with wrong content.
- *
- * @param {Engine} engine
  */
-function uldataWrong(engine) {
-  return async function () {
-    const testHandler = new TestHandler();
+async function uldataWrong() {
+  const handler = new AppTestHandler();
+  handler.nacked.ul = true;
+  await newAppMgr(appOpts(), handler);
+  const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}uldata`, false);
 
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-
-    lib.appNetConn = await lib.newConnection(engine);
-    const qOpts = {
-      name: 'broker.application.unit_code.code_application.uldata',
-      isRecv: false,
-      reliable: true,
-      broadcast: false,
-    };
-    const queue = new engine.Queue(qOpts, lib.appNetConn.conn);
-    lib.appNetQueues.push(queue);
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.on(Events.Status, (status) => {
-        if (status === Status.Connected) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.connect();
-    });
-
-    await queue.sendMsg(Buffer.from('{'));
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    assert.ok(!testHandler.isUlDataRecv, 'should not receive data');
+  const now = new Date().toISOString();
+  const valid = {
+    dataId: '1',
+    time: now,
+    pub: now,
+    deviceId: 'device_id1',
+    networkId: 'network_id1',
+    networkCode: 'network_code1',
+    networkAddr: 'network_addr1',
+    isPublic: true,
+    data: '01',
   };
+  await mqLib.brokerSend(queue, Buffer.from('{'));
+  await mqLib.brokerSend(queue, { ...valid, time: '2022-20-29T11:45:00.000Z' });
+  await mqLib.brokerSend(queue, { ...valid, pub: '2022-20-29T11:45:00.000Z' }, ContentType.Json);
+  await mqLib.brokerSend(queue, { ...valid, data: 'gg' });
+  await mqLib.brokerSend(queue, { ...valid, data: '0' });
+  await mqLib.brokerSend(queue, { ...valid, deviceId: 1 });
+  await mqLib.brokerSend(queue, { ...valid, extension: [] });
+  await mqLib.brokerSend(queue, valid, 'text/plain');
+  await mqLib.brokerSend(queue, Buffer.from([0xff, 0xff]), ContentType.Protobuf);
+  for (const extension of ['[]', '{', '']) {
+    const payload = msg.ApplicationUlData.encode({
+      dataId: '1',
+      extension: Buffer.from(extension),
+    }).finish();
+    await mqLib.brokerSend(queue, Buffer.from(payload), 'application/protobuf');
+  }
+  // The valid one is received.
+  await mqLib.brokerSend(queue, { ...valid, dataId: 'valid' });
+
+  assert.ok(await lib.waitFor(() => handler.ulData.length > 0), 'cannot receive valid data');
+  await lib.sleep(200);
+  assert.deepStrictEqual(
+    handler.ulData.map((d) => d.dataId),
+    ['valid'],
+  );
 }
 
 /**
  * Test generating dldata.
  *
- * @param {Engine} engine
+ * @param {Format} format
  */
-function dldata(engine) {
+function dldata(format) {
   return async function () {
-    const testHandler = new TestHandler();
+    const handler = new AppTestHandler();
+    const mgr = await newAppMgr({ ...appOpts(), format }, handler);
+    const recorder = new mqLib.BrokerRecorder();
+    await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata`, true, recorder);
 
-    /** @type {AppDlData} */
-    let data1;
-    /** @type {AppDlData} */
-    let data2;
-
-    /** @type {Buffer[]} */
-    const recvDldata = [];
-
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-
-    lib.appNetConn = await lib.newConnection(engine);
-    const qOpts = {
-      name: 'broker.application.unit_code.code_application.dldata',
-      isRecv: true,
-      reliable: true,
-      broadcast: false,
-      prefetch: 1,
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const queue = new engine.Queue(qOpts, lib.appNetConn.conn);
-    lib.appNetQueues.push(queue);
-    queue.setMsgHandler((queue, msg) => {
-      recvDldata.push(msg.payload);
-      queue.ack(msg);
-    });
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.on(Events.Status, (status) => {
-        if (status === Status.Connected) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.connect();
-    });
-
-    data1 = {
+    const data1 = {
       correlationId: '1',
       deviceId: 'device1',
-      data: Buffer.from('01', 'hex'),
+      data: Buffer.from([1]),
       extension: { key: 'value' },
     };
-    await mgr.sendDlData(data1);
-    data2 = {
+    await mqLib.sendOk(mgr, 'sendDlData', data1);
+    const data2 = {
       correlationId: '2',
       networkCode: 'code',
       networkAddr: 'addr2',
-      data: Buffer.from('02', 'hex'),
+      data: Buffer.from([2]),
     };
-    await mgr.sendDlData(data2);
+    await mqLib.sendOk(mgr, 'sendDlData', data2);
 
-    for (let i = 0; i < 100; i++) {
-      if (recvDldata.length === 2) {
-        break;
+    assert.ok(await lib.waitFor(() => recorder.messages.length >= 2), 'cannot receive dldata');
+    for (const m of recorder.messages) {
+      let data;
+      if (format === Format.Protobuf) {
+        assert.strictEqual(m.contentType, ContentType.Protobuf);
+        const d = msg.ApplicationDlData.decode(m.payload);
+        data = { correlationId: d.correlationId, data: Buffer.from(d.data) };
+        for (const name of ['deviceId', 'networkCode', 'networkAddr']) {
+          if (Object.hasOwn(d, name)) {
+            data[name] = d[name];
+          }
+        }
+        if (Object.hasOwn(d, 'extension')) {
+          data.extension = JSON.parse(Buffer.from(d.extension).toString());
+        }
+      } else {
+        assert.strictEqual(m.contentType, null);
+        data = JSON.parse(m.payload.toString());
+        data.data = Buffer.from(data.data, 'hex');
       }
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    assert.strictEqual(recvDldata.length, 2, `only receive ${recvDldata.length}/2 data`);
-
-    for (let i = 0; i < 2; i++) {
-      const dataBuff = recvDldata.pop();
-      assert.ok(dataBuff, `gmq only receive ${i}/2 data`);
-      const data = JSON.parse(dataBuff.toString());
-      assert.ok(
-        ['1', '2'].includes(data.correlationId),
-        `unexpected correlationId ${data.correlationId}`
-      );
       if (data.correlationId === '1') {
-        assert.strictEqual(
-          data.deviceId,
-          data1.deviceId,
-          `data1.deviceId ${data.deviceId} eq ${data1.deviceId}`
-        );
-        assert.strictEqual(
-          data.networkCode,
-          undefined,
-          `data1.networkCode ${data.networkCode} eq ${data1.networkCode}`
-        );
-        assert.strictEqual(
-          data.networkAddr,
-          undefined,
-          `data1.networkAddr ${data.networkAddr} eq ${data1.networkAddr}`
-        );
-        assert.strictEqual(
-          data.data,
-          data1.data.toString('hex'),
-          `data1.deviceId ${data.data} eq ${data1.data.toString('hex')}`
-        );
-        assert.deepStrictEqual(
-          data.extension,
-          data1.extension,
-          `data1.extension ${data.extension} eq ${data1.extension}`
-        );
-      } else if (data.correlationId === '2') {
-        assert.strictEqual(
-          data.deviceId,
-          undefined,
-          `data2.deviceId ${data.deviceId} eq ${data2.deviceId}`
-        );
-        assert.strictEqual(
-          data.networkCode,
-          data2.networkCode,
-          `data2.networkCode ${data.networkCode} eq ${data2.networkCode}`
-        );
-        assert.strictEqual(
-          data.networkAddr,
-          data2.networkAddr,
-          `data2.networkAddr ${data.networkAddr} eq ${data2.networkAddr}`
-        );
-        assert.strictEqual(
-          data.data,
-          data2.data.toString('hex'),
-          `data2.deviceId ${data.data} eq ${data2.data.toString('hex')}`
-        );
-        assert.deepStrictEqual(
-          data.extension,
-          data2.extension,
-          `data2.extension ${data.extension} eq ${data2.extension}`
-        );
+        assert.deepStrictEqual(data, data1);
+      } else {
+        assert.deepStrictEqual(data, data2);
       }
     }
   };
@@ -795,356 +452,227 @@ function dldata(engine) {
 
 /**
  * Test sending dldata with wrong content.
- *
- * @param {Engine} engine
  */
-function dldataWrong(engine) {
-  return async function () {
-    const testHandler = new TestHandler();
-
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-    await new Promise((resolve) => {
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          return void resolve();
-        }
-      });
-    });
-
-    const shouldErrFn = () => {
-      throw Error('should error');
-    };
-    const catchFn = (err) => assert.ok(!(err instanceof SdkError));
-
-    mgr.sendDlData(null).then(shouldErrFn).catch(catchFn);
-    /** @type {AppDlData} */
-    const data = {
-      correlationId: 1,
-    };
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    data.correlationId = '1';
-    data.deviceId = 1;
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    delete data.deviceId;
-    data.networkCode = 1;
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    data.networkCode = 'code';
-    data.networkAddr = 1;
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    data.networkAddr = 'addr';
-    data.data = [1];
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    data.data = Buffer.from('01', 'hex');
-    data.extension = [];
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    delete data.networkAddr;
-    delete data.extension;
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-    delete data.networkCode;
-    data.networkAddr = 'addr';
-    mgr.sendDlData(data).then(shouldErrFn).catch(catchFn);
-  };
+async function dldataWrong() {
+  const mgr = await newAppMgr();
+  const data = { correlationId: '1', deviceId: 'device', data: Buffer.from([0]) };
+  for (const wrong of [
+    null,
+    [],
+    { ...data, correlationId: '' },
+    { ...data, deviceId: '' },
+    { ...data, deviceId: '', networkCode: 'code' },
+    { ...data, deviceId: '', networkAddr: 'addr' },
+    { ...data, deviceId: 1 },
+    { ...data, networkCode: 1 },
+    { ...data, data: 'data' },
+    { ...data, extension: [] },
+  ]) {
+    const err = await mqLib.send(mgr, 'sendDlData', wrong);
+    assert.ok(err instanceof Error, JSON.stringify(wrong));
+  }
+  // MQTT checks the packet size before sending.
+  if (state.engine === 'mqtt') {
+    const err = await mqLib.send(mgr, 'sendDlData', { ...data, data: Buffer.alloc(1024 * 1024) });
+    assert.ok(err instanceof GmqError && err.code === GmqErrors.PacketTooLarge, `${err}`);
+  }
+  if (state.variant.callback) {
+    assert.throws(() => mgr.sendDlData(data, 1));
+  }
 }
 
 /**
  * Test receiving dldata-resp.
  *
- * @param {Engine} engine
+ * @param {Format} format
  */
-function dldataResp(engine) {
+function dldataResp(format) {
   return async function () {
-    const testHandler = new TestHandler();
+    const handler = new AppTestHandler();
+    await newAppMgr(appOpts(), handler);
+    const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata-resp`, false);
 
-    /** @type {AppDlDataResp} */
-    let data1;
-    /** @type {AppDlDataResp} */
-    let data2;
-    /** @type {AppDlDataResp} */
-    let data3;
-
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-
-    lib.appNetConn = await lib.newConnection(engine);
-    const qOpts = {
-      name: 'broker.application.unit_code.code_application.dldata-resp',
-      isRecv: false,
-      reliable: true,
-      broadcast: false,
-    };
-    const queue = new engine.Queue(qOpts, lib.appNetConn.conn);
-    lib.appNetQueues.push(queue);
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.on(Events.Status, (status) => {
-        if (status === Status.Connected) {
-          complete++;
-          if (complete >= 2) {
-            return void cb();
-          }
-        }
-      });
-      queue.connect();
-    });
-
-    data1 = {
-      correlationId: '1',
-      dataId: 'data_id1',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data1)));
-    data2 = {
-      correlationId: '2',
-      dataId: 'data_id2',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data2)));
-    data3 = {
-      correlationId: '3',
-      error: 'error3',
-      message: 'message3',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data3)));
-
-    const expectCount = engine === gmq.amqp ? 3 : 2;
-    for (let i = 0; i < 100; i++) {
-      if (testHandler.recvDlDataResp.length === expectCount) {
-        break;
+    const datas = [
+      { correlationId: '1', dataId: 'data_id1' },
+      { correlationId: '2', dataId: 'data_id2' },
+      { correlationId: '3', error: 'error3', message: 'message3' },
+    ];
+    for (const d of datas) {
+      if (format === Format.Protobuf) {
+        const payload = msg.ApplicationDlDataResp.encode(d).finish();
+        await mqLib.brokerSend(queue, Buffer.from(payload), ContentType.Protobuf);
+      } else {
+        await mqLib.brokerSend(queue, d, ContentType.Json);
       }
-      await new Promise((resolve) => setTimeout(resolve, 10));
     }
 
-    for (let i = 0; i < expectCount; i++) {
-      const data = testHandler.recvDlDataResp.pop();
-      assert.ok(data, `only receive ${i}/${expectCount} data`);
-      const correlationId = data.correlationId;
-      assert.ok(
-        ['1', '2', '3'].includes(correlationId),
-        `unexpected correlationId ${correlationId}`
-      );
-      if (correlationId === '1') {
-        assert.strictEqual(engine, gmq.amqp, 'data1 wrong engine');
-        assert.strictEqual(
-          data.dataId,
-          data1.dataId,
-          `data1.dataId ${data.dataId} eq ${data1.dataId}`
-        );
-        assert.strictEqual(data.error, data1.error, `data1.error ${data.error} eq ${data1.error}`);
-        assert.strictEqual(
-          data.message,
-          data1.message,
-          `data1.message ${data.message} eq ${data1.message}`
-        );
-      } else if (correlationId === '2') {
-        assert.strictEqual(
-          data.dataId,
-          data2.dataId,
-          `data2.dataId ${data.dataId} eq ${data2.dataId}`
-        );
-        assert.strictEqual(data.error, data2.error, `data2.error ${data.error} eq ${data2.error}`);
-        assert.strictEqual(
-          data.message,
-          data2.message,
-          `data1.message ${data.message} eq ${data2.message}`
-        );
-      } else if (correlationId === '3') {
-        assert.strictEqual(
-          data.dataId,
-          data3.dataId,
-          `data3.dataId ${data.dataId} eq ${data3.dataId}`
-        );
-        assert.strictEqual(data.error, data3.error, `data3.error ${data.error} eq ${data3.error}`);
-        assert.strictEqual(
-          data.message,
-          data3.message,
-          `data1.message ${data.message} eq ${data3.message}`
-        );
-      }
+    const expectCount = mqLib.expectCountAfterNack(datas.length);
+    assert.ok(await lib.waitFor(() => handler.dlDataResp.length >= expectCount));
+    for (const data of handler.dlDataResp) {
+      const d = datas.find((d) => d.correlationId === data.correlationId);
+      assert.deepStrictEqual(data, d);
     }
   };
 }
 
 /**
+ * Test receiving dldata-resp with wrong content.
+ */
+async function dldataRespWrong() {
+  const handler = new AppTestHandler();
+  handler.nacked.resp = true;
+  await newAppMgr(appOpts(), handler);
+  const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata-resp`, false);
+
+  await mqLib.brokerSend(queue, Buffer.from('{'));
+  await mqLib.brokerSend(queue, { correlationId: 1 });
+  await mqLib.brokerSend(queue, { correlationId: '1', dataId: 1 });
+  await mqLib.brokerSend(queue, { correlationId: '1' }, 'text/plain');
+  await mqLib.brokerSend(queue, Buffer.from([0xff, 0xff]), ContentType.Protobuf);
+  await mqLib.brokerSend(queue, { correlationId: 'valid' });
+
+  assert.ok(await lib.waitFor(() => handler.dlDataResp.length > 0), 'cannot receive valid data');
+  await lib.sleep(200);
+  assert.deepStrictEqual(handler.dlDataResp, [{ correlationId: 'valid' }]);
+}
+
+/**
  * Test receiving dldata-result.
  *
- * @param {Engine} engine
+ * @param {Format} format
  */
-function dldataResult(engine) {
+function dldataResult(format) {
   return async function () {
-    const testHandler = new TestHandler();
+    const handler = new AppTestHandler();
+    await newAppMgr(appOpts(), handler);
+    const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata-result`, false);
 
-    /** @type {AppDlDataResult} */
-    let data1;
-    /** @type {AppDlDataResult} */
-    let data2;
-    /** @type {AppDlDataResult} */
-    let data3;
-
-    const connPool = lib.mgrConns;
-    const hostUri = connHostUri(engine);
-    const handlers = {
-      onUlData: testHandler.onUlData.bind(testHandler),
-      onDlDataResp: testHandler.onDlDataResp.bind(testHandler),
-      onDlDataResult: testHandler.onDlDataResult.bind(testHandler),
-    };
-
-    const opts = {
-      unitId: 'unit_id',
-      unitCode: 'unit_code',
-      id: 'id_application',
-      name: 'code_application',
-      sharedPrefix: SHARED_PREFIX,
-    };
-    const mgr = new ApplicationMgr(connPool, hostUri, opts, handlers);
-    lib.appMgrs.push(mgr);
-
-    lib.appNetConn = await lib.newConnection(engine);
-    const qOpts = {
-      name: 'broker.application.unit_code.code_application.dldata-result',
-      isRecv: false,
-      reliable: true,
-      broadcast: false,
-    };
-    const queue = new engine.Queue(qOpts, lib.appNetConn.conn);
-    lib.appNetQueues.push(queue);
-
-    await new Promise((resolve) => {
-      let complete = 0;
-      mgr.on(Events.Status, (status) => {
-        if (status === MgrStatus.Ready) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.on(Events.Status, (status) => {
-        if (status === Status.Connected) {
-          complete++;
-          if (complete >= 2) {
-            return void resolve();
-          }
-        }
-      });
-      queue.connect();
-    });
-
-    data1 = {
-      dataId: '1',
-      status: -1,
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data1)));
-    data2 = {
-      dataId: '2',
-      status: 0,
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data2)));
-    data3 = {
-      dataId: '3',
-      status: 1,
-      message: 'error',
-    };
-    await queue.sendMsg(Buffer.from(JSON.stringify(data3)));
-
-    const expectCount = engine === gmq.amqp ? 3 : 2;
-    for (let i = 0; i < 100; i++) {
-      if (testHandler.recvDlDataResult.length === expectCount) {
-        break;
+    const datas = [
+      { dataId: '1', status: -1 },
+      { dataId: '2', status: 0 },
+      { dataId: '3', status: 1, message: 'error' },
+    ];
+    for (const d of datas) {
+      if (format === Format.Protobuf) {
+        const payload = msg.DlDataResult.encode(d).finish();
+        await mqLib.brokerSend(queue, Buffer.from(payload), ContentType.Protobuf);
+      } else {
+        await mqLib.brokerSend(queue, d);
       }
-      await new Promise((resolve) => setTimeout(resolve, 10));
     }
 
-    for (let i = 0; i < expectCount; i++) {
-      const data = testHandler.recvDlDataResult.pop();
-      assert.ok(data, `only receive ${i}/${expectCount} data`);
-      const dataId = data.dataId;
-      assert.ok(['1', '2', '3'].includes(dataId), `unexpected dataId ${dataId}`);
-      if (dataId === '1') {
-        assert.strictEqual(engine, gmq.amqp, 'data1 wrong engine');
-        assert.strictEqual(
-          data.status,
-          data1.status,
-          `data1.status ${data.status} eq ${data1.error}`
-        );
-        assert.strictEqual(
-          data.message,
-          data1.message,
-          `data1.message ${data.message} eq ${data1.message}`
-        );
-      } else if (dataId === '2') {
-        assert.strictEqual(
-          data2.status,
-          data2.status,
-          `data2.status ${data.status} eq ${data2.error}`
-        );
-        assert.strictEqual(
-          data.message,
-          data2.message,
-          `data2.message ${data.message} eq ${data2.message}`
-        );
-      } else if (dataId === '3') {
-        assert.strictEqual(
-          data3.status,
-          data3.status,
-          `data3.status ${data.status} eq ${data3.error}`
-        );
-        assert.strictEqual(
-          data.message,
-          data3.message,
-          `data3.message ${data.message} eq ${data3.message}`
-        );
-      }
+    const expectCount = mqLib.expectCountAfterNack(datas.length);
+    assert.ok(await lib.waitFor(() => handler.dlDataResult.length >= expectCount));
+    for (const data of handler.dlDataResult) {
+      const d = datas.find((d) => d.dataId === data.dataId);
+      assert.deepStrictEqual(data, d);
     }
   };
 }
 
+/**
+ * Test receiving dldata-result with wrong content.
+ */
+async function dldataResultWrong() {
+  const handler = new AppTestHandler();
+  handler.nacked.result = true;
+  await newAppMgr(appOpts(), handler);
+  const queue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata-result`, false);
+
+  await mqLib.brokerSend(queue, Buffer.from('{'));
+  await mqLib.brokerSend(queue, { dataId: '1', status: '1' });
+  await mqLib.brokerSend(queue, { dataId: 1, status: 1 });
+  await mqLib.brokerSend(queue, { dataId: '1', status: 1, message: 1 });
+  await mqLib.brokerSend(queue, { dataId: '1', status: 1 }, 'text/plain');
+  await mqLib.brokerSend(queue, Buffer.from([0xff, 0xff]), ContentType.Protobuf);
+  await mqLib.brokerSend(queue, { dataId: 'valid', status: 0 });
+
+  assert.ok(await lib.waitFor(() => handler.dlDataResult.length > 0), 'cannot receive valid data');
+  await lib.sleep(200);
+  assert.deepStrictEqual(handler.dlDataResult, [{ dataId: 'valid', status: 0 }]);
+}
+
+/**
+ * Test the trace context propagation of sending and receiving data.
+ */
+async function traceContext() {
+  const { provider, exporter } = lib.setupTracing();
+  const tracer = provider.getTracer('test');
+  const handler = new AppTestHandler();
+  handler.nacked.ul = true;
+  const mgr = await newAppMgr(appOpts(), handler);
+  const ulQueue = await mqLib.newBrokerQueue(`${QUEUE_PREFIX}uldata`, false);
+  const recorder = new mqLib.BrokerRecorder();
+  await mqLib.newBrokerQueue(`${QUEUE_PREFIX}dldata`, true, recorder);
+
+  // Receive data with the trace context.
+  const span = tracer.startSpan('send-uldata');
+  const now = new Date().toISOString();
+  const payload = {
+    dataId: '1',
+    time: now,
+    pub: now,
+    deviceId: 'device_id1',
+    networkId: 'id',
+    networkCode: 'code',
+    networkAddr: 'addr',
+    isPublic: true,
+    data: '01',
+  };
+  await mqLib.brokerSend(ulQueue, payload, undefined, mqLib.traceHeaders(span));
+  span.end();
+  assert.ok(await lib.waitFor(() => handler.traceIds.length >= 1), 'cannot receive uldata');
+  assert.strictEqual(handler.traceIds[0], span.spanContext().traceId);
+  // The consumer span ends after the handler.
+  const findConsumer = () =>
+    exporter.getFinishedSpans().find((s) => s.name === `${QUEUE_PREFIX}uldata`);
+  assert.ok(
+    await lib.waitFor(() => findConsumer()),
+    `no consumer span: ${exporter.getFinishedSpans().map((s) => `${s.name}/${s.instrumentationScope?.name}`)}`,
+  );
+  const consumer = findConsumer();
+  assert.ok(consumer, 'no consumer span');
+  assert.strictEqual(consumer.kind, SpanKind.CONSUMER);
+  assert.strictEqual(consumer.spanContext().traceId, span.spanContext().traceId);
+  assert.strictEqual(consumer.attributes['messaging.destination.name'], `${QUEUE_PREFIX}uldata`);
+
+  // Receive data without the trace context starts a new trace.
+  await mqLib.brokerSend(ulQueue, { ...payload, dataId: '2' });
+  assert.ok(await lib.waitFor(() => handler.traceIds.length >= 2), 'cannot receive uldata 2');
+  assert.ok(handler.traceIds[1]);
+  assert.notStrictEqual(handler.traceIds[1], span.spanContext().traceId);
+
+  // Send data with the trace context.
+  const data = { correlationId: '1', deviceId: 'device1', data: Buffer.from([1]) };
+  let traceId;
+  await tracer.startActiveSpan('send-dldata', async (s) => {
+    traceId = s.spanContext().traceId;
+    await mqLib.sendOk(mgr, 'sendDlData', data);
+    s.end();
+  });
+  assert.ok(await lib.waitFor(() => recorder.messages.length >= 1), 'cannot receive dldata');
+  assert.strictEqual(mqLib.headerTraceId(recorder.messages[0].headers), traceId);
+
+  // Send data without the trace context.
+  await mqLib.sendOk(mgr, 'sendDlData', { ...data, correlationId: '2' });
+  assert.ok(await lib.waitFor(() => recorder.messages.length >= 2), 'cannot receive dldata 2');
+  assert.deepStrictEqual(recorder.messages[1].headers, []);
+}
+
 module.exports = {
+  close,
+  dldata,
+  dldataResp,
+  dldataRespWrong,
+  dldataResult,
+  dldataResultWrong,
+  dldataWrong,
   newDefault,
   newManual,
   newWrongOpts,
-  close,
+  onError,
+  traceContext,
   uldata,
   uldataWrong,
-  dldata,
-  dldataWrong,
-  dldataResp,
-  dldataResult,
+  waitReady,
 };

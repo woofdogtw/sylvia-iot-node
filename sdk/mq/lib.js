@@ -1,12 +1,20 @@
 'use strict';
 
-const { URL } = require('url');
+/**
+ * Types of application/network managers.
+ *
+ * Messages are sent with the format of `Options.format`. Received messages are decoded by their
+ * content types, so the managers can receive both JSON and Protobuf messages.
+ *
+ * The trace context of the active context of sending functions is propagated with message headers,
+ * and receiving handlers run in the consumer span of the message. These work only after setting up
+ * the OpenTelemetry tracer provider, the context manager and the propagator such as
+ * `telemetry.init()`.
+ *
+ * @module sylvia-iot-sdk/mq/lib
+ */
 
 const gmq = require('general-mq');
-const { AmqpConnection, AmqpQueue, MqttConnection, MqttQueue, SdkError } = gmq;
-const { DataTypes } = gmq.constants;
-
-const { Status } = require('./constants');
 
 /**
  * Detail queue connection status.
@@ -29,9 +37,15 @@ const { Status } = require('./constants');
  *           undefined for public network.
  * @property {string} id The associated application/network ID.
  * @property {string} name The associated application/network code.
- * @property {number} [prefetch=100] AMQP prefetch option.
+ * @property {number} [prefetch=100] AMQP prefetch option and MQTT receive maximum option. Zero uses
+ *           the default value.
  * @property {boolean} [persistent=false] AMQP persistent option.
  * @property {string} [sharedPrefix] MQTT shared queue prefix option.
+ * @property {Format} [format='json'] The message format sent to the broker. Messages from the
+ *           broker are decoded by their content types.
+ * @property {Object} [tlsOptions] TLS options of `tls.connect()` for the connection. The
+ *           connection is shared by managers with the same host (and the prefetch for MQTT), so
+ *           the options of the first manager are used.
  */
 
 /**
@@ -65,29 +79,19 @@ const { Status } = require('./constants');
  * @property {string} startAddr
  * @property {string} endAddr
  */
-
 /**
- * @private
- * @typedef {Object} DataMqQueues
- * @property {AmqpQueue|MqttQueue} uldata
- * @property {AmqpQueue|MqttQueue} dldata
- * @property {?AmqpQueue|?MqttQueue} dldataResp (for application only)
- * @property {AmqpQueue|MqttQueue} dldataResult
- * @property {?AmqpQueue|?MqttQueue} ctrl (for network only)
- */
-
-/**
- * The connection object with reference count for pool management.
+ * The connection object with reference count for pool management. The connection pool is a
+ * `Map<string, Connection>` and the key is the host URI (and the prefetch for MQTT).
  *
  * @class Connection
  */
 class Connection {
   /**
    * @param {AmqpConnection|MqttConnection} conn
-   * @throws {Error} Wrong host scheme.
+   * @throws {Error} Wrong arguments.
    */
   constructor(conn) {
-    if (!(conn instanceof AmqpConnection) && !(conn instanceof MqttConnection)) {
+    if (!(conn instanceof gmq.AmqpConnection) && !(conn instanceof gmq.MqttConnection)) {
       throw Error('invalid `conn`');
     }
 
@@ -105,159 +109,6 @@ class Connection {
   count;
 }
 
-const DEF_PREFETCH = 100;
-const DEF_PERSISTENT = false;
-
-/**
- * Utility function to get the message queue connection instance. A new connection will be created
- * if the host does not exist.
- *
- * @private
- * @param {Map<string, Connection>} connPool
- * @param {URL} hostUri
- * @returns {Connection}
- * @throws {Error} Wrong host scheme.
- */
-function getConnection(connPool, hostUri) {
-  const uri = hostUri.toString();
-
-  let conn = connPool.get(uri);
-  if (conn) {
-    return conn;
-  }
-
-  let engine;
-  switch (hostUri.protocol) {
-    case 'amqp:':
-    case 'amqps:':
-      engine = gmq.amqp;
-      break;
-    case 'mqtt:':
-    case 'mqtts:':
-      engine = gmq.mqtt;
-      break;
-    default:
-      throw Error(`unsupport scheme ${hostUri.protocol}`);
-  }
-  const c = new engine.Connection({ uri });
-  conn = new Connection(c);
-  connPool.set(uri, conn);
-  return conn;
-}
-
-/**
- * Utility function to remove connection from the pool if the reference count meet zero.
- *
- * @async
- * @param {Map<string, Connection>} connPool
- * @param {string} hostUri
- * @param {number} count
- * @throws {SdkError}
- */
-async function removeConnection(connPool, hostUri, count) {
-  const conn = connPool.get(hostUri);
-  if (!conn) {
-    return;
-  }
-
-  conn.count -= count;
-  if (conn.count <= 0) {
-    connPool.delete(hostUri);
-    conn.conn.removeAllListeners();
-    await conn.conn.close();
-  }
-}
-
-/**
- * The utility function for creating application/network queue. The return object contains:
- * - `[prefix].[unit].[code].uldata`
- * - `[prefix].[unit].[code].dldata`
- * - `[prefix].[unit].[code].dldata-resp`
- * - `[prefix].[unit].[code].dldata-result`
- * - `[prefix].[unit].[code].ctrl`
- *
- * @private
- * @param {Connection} conn
- * @param {Options} opts
- * @param {string} prefix
- * @param {bool} isNetwork
- * @returns {DataMqQueues}
- * @throws {Error} Wrong parameters.
- */
-function newDataQueues(conn, opts, prefix, isNetwork) {
-  if (!(conn instanceof Connection)) {
-    throw Error('`conn` is not a Connection');
-  } else if (!opts || typeof opts !== DataTypes.Object || Array.isArray(opts)) {
-    throw Error('`opts` is not an object');
-  } else if (!prefix || typeof prefix !== DataTypes.String) {
-    throw Error('`prefix` is not a string');
-  } else if (typeof isNetwork !== DataTypes.Boolean) {
-    throw Error('`isNetwork` is not a boolean');
-  } else if (opts.unitId !== undefined && typeof opts.unitId !== DataTypes.String) {
-    throw Error('`opts.unitId` is not a string');
-  } else if (opts.unitCode !== undefined && typeof opts.unitCode !== DataTypes.String) {
-    throw Error('`opts.unitCode` is not a string');
-  } else if (!opts.id || typeof opts.id !== DataTypes.String) {
-    throw Error('`opts.id` is not a non-empty string');
-  } else if (!opts.name || typeof opts.name !== DataTypes.String) {
-    throw Error('`opts.name` is not a non-empty string');
-  } else if (
-    opts.prefetch !== undefined &&
-    (!Number.isInteger(opts.prefetch) || opts.prefetch < 0 || opts.prefetch > 65535)
-  ) {
-    throw Error('`opts.prefetch` is not an integer between 1 and 65535');
-  } else if (opts.persistent !== undefined && typeof opts.persistent !== DataTypes.Boolean) {
-    throw Error('`opts.persistent` is not a boolean');
-  } else if (opts.sharedPrefix !== undefined && typeof opts.sharedPrefix !== DataTypes.String) {
-    throw Error('`opts.sharedPrefix` is not a string');
-  }
-
-  if ((opts.unitId && !opts.unitCode) || (!opts.unitId && opts.unitCode)) {
-    throw Error('`opts.unitId` and `opts.unitCode` must both empty or non-empty');
-  }
-
-  const engine = conn.conn instanceof MqttConnection ? gmq.mqtt : gmq.amqp;
-  const qNamePrefix = `${prefix}.${opts.unitCode || '_'}.${opts.name}`;
-
-  let qOpts = {
-    name: `${qNamePrefix}.uldata`,
-    isRecv: !isNetwork,
-    reliable: true,
-    broadcast: false,
-    prefetch: opts.prefetch || DEF_PREFETCH,
-    persistent: opts.persistent || DEF_PERSISTENT,
-    sharedPrefix: opts.sharedPrefix,
-  };
-  const uldata = new engine.Queue(qOpts, conn.conn);
-
-  qOpts.name = `${qNamePrefix}.dldata`;
-  qOpts.isRecv = isNetwork;
-  const dldata = new engine.Queue(qOpts, conn.conn);
-
-  qOpts.name = `${qNamePrefix}.dldata-resp`;
-  qOpts.isRecv = !isNetwork;
-  const dldataResp = isNetwork ? null : new engine.Queue(qOpts, conn.conn);
-
-  qOpts.name = `${qNamePrefix}.dldata-result`;
-  qOpts.isRecv = !isNetwork;
-  const dldataResult = new engine.Queue(qOpts, conn.conn);
-
-  qOpts.name = `${qNamePrefix}.ctrl`;
-  qOpts.isRecv = true;
-  const ctrl = isNetwork ? new engine.Queue(qOpts, conn.conn) : null;
-
-  return {
-    uldata,
-    dldata,
-    dldataResp,
-    dldataResult,
-    ctrl,
-  };
-}
-
 module.exports = {
   Connection,
-  getConnection,
-  removeConnection,
-  newDataQueues,
 };

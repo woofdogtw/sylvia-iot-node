@@ -1,6 +1,6 @@
 {
   "name": "sylvia-iot-sdk",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "author": "Chien-Hong Chan",
   "description": "SDK for developing networks (adapters) and applications on Sylvia-IoT.",
   "homepage": "https://woofdogtw.github.io/sylvia-iot-core",
@@ -13,22 +13,37 @@
     "type": "git",
     "url": "https://github.com/woofdogtw/sylvia-iot-node.git"
   },
+  "engines": {
+    "node": ">=24.15.0"
+  },
   "dependencies": {
-    "async": "^3.2.6",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/context-async-hooks": "^3.1.2",
+    "@opentelemetry/core": "^3.1.2",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.302.0",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "general-mq": "file:../general-mq",
-    "superagent": "^10.3.0"
+    "protobufjs": "^8.8.1",
+    "undici": "^8.14.1"
   },
   "devDependencies": {
-    "deep-equal": "^2.2.3",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
     "jsdoc": "^4.0.5",
-    "mocha": "^11.7.5",
+    "mocha": "^12.0.3",
     "nyc": "^18.0.0",
-    "supertest": "^7.2.2"
+    "protobufjs-cli": "^2.7.1",
+    "supertest": "^7.3.2"
   },
   "scripts": {
-    "badge": "genhtml ./coverage/lcov.info -o out; lcov_badge_generator -o coverage/badge.svg out/index.html",
-    "doc": "jsdoc api middlewares mq -d doc -R README.md",
-    "test": "nyc -r html -r lcovonly -e js mocha"
+    "badge": "node ../.github/workflows/files/badge.js coverage/coverage-summary.json coverage/badge.svg",
+    "doc": "jsdoc api middlewares mq telemetry.js -d doc -R README.md",
+    "test": "nyc -r html -r json-summary -e js mocha"
+  },
+  "nyc": {
+    "exclude": [
+      "mq/msg/**",
+      "test/**"
+    ]
   }
 }
