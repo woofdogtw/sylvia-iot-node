@@ -28,11 +28,10 @@
         <article>
             <pre class="prettyprint source linenums"><code>'use strict';
 
-const { SdkError } = require('general-mq');
-const { DataTypes } = require('general-mq/lib/constants');
+const { DataTypes } = require('general-mq').constants;
 
 const { ErrorCode, HttpMethod } = require('./constants');
-const { Client } = require('./http');
+const { ApiError, Client } = require('./http');
 
 /**
  * @typedef {Object} GetResData
@@ -48,9 +47,10 @@ const { Client } = require('./http');
 
 /**
  * @typedef {Object} PatchReqData
- * @property {string} [password]
- * @property {string} [name]
- * @property {Object} [info]
+ * @property {string} [password] Empty will not change the original setting.
+ * @property {string} [name] The display name. `undefined` will not change the setting. Empty
+ *           string overwrites the original setting.
+ * @property {Object} [info] `undefined` will not change the original setting.
  */
 
 /**
@@ -58,25 +58,25 @@ const { Client } = require('./http');
  *
  * @async
  * @param {Client} client
- * @param {function} callback
  * @returns {Promise&lt;GetResData>}
  * @throws {Error} Wrong arguments.
- * @throws {SdkError}
+ * @throws {ApiError} `err_rsc` for request errors, `err_unknown` for invalid responses, or the
+ *         error response of the API.
  */
 async function get(client) {
   if (!(client instanceof Client)) {
     throw Error('`client` is not a Client');
   }
 
-  const res = await client.request(HttpMethod.Get, '/api/v1/user');
-  if (res.status !== 200) {
-    throw new SdkError({ code: ErrorCode.Rsc, message: JSON.stringify(res.body) });
+  const body = await doRequest(client, HttpMethod.Get, '/api/v1/user', undefined, 200);
+  const data = body &amp;&amp; body.data;
+  if (!data || typeof data !== DataTypes.Object) {
+    throw new ApiError(ErrorCode.Unknown, 'invalid response without data');
   }
-  const data = res.body.data;
-  data.createdAt = new Date(data.createdAt);
-  data.modifiedAt = new Date(data.modifiedAt);
+  data.createdAt = parseTime(data.createdAt);
+  data.modifiedAt = parseTime(data.modifiedAt);
   if (data.verifiedAt) {
-    data.verifiedAt = new Date(data.verifiedAt);
+    data.verifiedAt = parseTime(data.verifiedAt);
   }
   return data;
 }
@@ -87,8 +87,10 @@ async function get(client) {
  * @async
  * @param {Client} client
  * @param {PatchReqData} data
+ * @returns {Promise&lt;void>}
  * @throws {Error} Wrong arguments.
- * @throws {SdkError}
+ * @throws {ApiError} `err_rsc` for request errors, `err_unknown` for invalid responses, or the
+ *         error response of the API.
  */
 async function update(client, data) {
   if (!(client instanceof Client)) {
@@ -97,10 +99,47 @@ async function update(client, data) {
     throw Error('`data` is not an object');
   }
 
-  const res = await client.request(HttpMethod.Patch, '/api/v1/user', { data });
-  if (res.status !== 204) {
-    throw new SdkError({ code: ErrorCode.Rsc, message: JSON.stringify(res.body) });
+  await doRequest(client, HttpMethod.Patch, '/api/v1/user', { data }, 204);
+}
+
+/**
+ * To do the request and convert errors to `ApiError`. This uses `Client.prototype.request` so the
+ * callback client also works.
+ *
+ * @param {Client} client
+ * @param {string} method
+ * @param {string} apiPath
+ * @param {Object} [body]
+ * @param {number} expectStatus
+ * @returns {Promise&lt;Object|Array|Buffer>} The response body.
+ * @throws {ApiError}
+ */
+async function doRequest(client, method, apiPath, body, expectStatus) {
+  let res;
+  try {
+    res = await Client.prototype.request.call(client, method, apiPath, body);
+  } catch (err) {
+    throw new ApiError(ErrorCode.Rsc, err.message, { cause: err });
   }
+  if (res.status === expectStatus) {
+    return res.body;
+  } else if (res.body &amp;&amp; typeof res.body.code === DataTypes.String) {
+    throw new ApiError(res.body.code, res.body.message);
+  }
+  throw new ApiError(ErrorCode.Unknown, `unexpected response with status ${res.status}`);
+}
+
+/**
+ * @param {string} value
+ * @returns {Date}
+ * @throws {ApiError}
+ */
+function parseTime(value) {
+  const time = new Date(value);
+  if (typeof value !== DataTypes.String || Number.isNaN(time.getTime())) {
+    throw new ApiError(ErrorCode.Unknown, `invalid time ${value}`);
+  }
+  return time;
 }
 
 module.exports = {
@@ -117,13 +156,13 @@ module.exports = {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

@@ -67,9 +67,52 @@
 <li><code>mq</code>: managers for managing network/application connections/queues by using <code>general-mq</code>.
 <ul>
 <li><code>mq/callback</code>: the callback format APIs.</li>
+<li><code>mq/msg</code>: Protocol Buffers messages of application and network queues.</li>
 </ul>
 </li>
-</ul></article>
+<li><code>telemetry</code>: one-call OpenTelemetry setup to export spans with OTLP over HTTP.</li>
+</ul>
+<p>This version works with <a href="https://github.com/woofdogtw/sylvia-iot-core">sylvia-iot-core</a> v0.5.
+Managers with the JSON format (the default) also work with sylvia-iot-core v0.4 and earlier.</p>
+<h1>Notes</h1>
+<ul>
+<li>Managers do not emit events. Pass a handler object with <code>onStatusChange()</code>, the optional
+<code>onError()</code> and the data handlers. Data handlers are <code>async</code> functions: resolving ACKs the data
+and rejecting (throwing) NACKs it. Invalid data is ACKed and dropped.</li>
+<li>Use <code>waitReady()</code> to wait for all queues of a manager to be connected.</li>
+<li>Sending functions such as <code>sendDlData()</code> validate and check the message size synchronously, and
+then send the data in the background. Errors such as <code>PacketTooLarge</code> are thrown immediately.</li>
+<li><code>prefetch</code> of the options is also the MQTT receive maximum. Managers with different <code>prefetch</code>
+values use different MQTT connections.</li>
+<li>Set <code>format</code> of the options to <code>protobuf</code> to send Protocol Buffers messages. Managers receive both
+JSON and Protocol Buffers messages by the content type of each message.</li>
+<li><code>api.Client.request()</code> throws <code>Oauth2Error</code> for errors of the OAuth2 token API. Use
+<code>newHttpAgent()</code> for the timeouts and TLS options of other HTTP clients and <code>authMiddleware()</code>.</li>
+</ul>
+<h1>OpenTelemetry</h1>
+<p>Modules of the SDK use the OpenTelemetry API only and do nothing without a tracer provider. They
+propagate the W3C trace context with HTTP headers and message queue headers, and data handlers of
+managers run in consumer spans of received messages. Call <code>init()</code> of <code>telemetry</code> to export spans:</p>
+<pre class="prettyprint source lang-javascript"><code>const telemetry = require('sylvia-iot-sdk/telemetry');
+
+const shutdown = telemetry.init({
+  endpoint: 'http://localhost:4318',
+  serviceName: 'my-adapter',
+});
+// Before exiting the process.
+await shutdown();
+</code></pre>
+<h1>Protocol Buffers</h1>
+<p>The <code>mq/msg</code> module is generated from <code>proto/sylvia-iot-sdk.proto</code>, which is the same as the
+<code>sylvia-iot-sdk/proto/sylvia-iot-sdk.proto</code> of sylvia-iot-core. Run <code>proto/gen.sh</code> in this
+directory to generate it again.</p>
+<h1>Test</h1>
+<p>Please prepare the brokers of <a href="../general-mq#test">general-mq</a> and run
+<a href="https://github.com/woofdogtw/sylvia-iot-core">sylvia-iot-core</a> with
+<code>.github/workflows/files/config.json5</code> and the database of <code>.github/workflows/files/test.db.sql</code>
+at <strong>localhost</strong> for testing. Then run the test:</p>
+<pre><code>$ npm run test
+</code></pre></article>
     </section>
 
 
@@ -80,13 +123,13 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

@@ -34,26 +34,51 @@ module.exports = {
    *
    * @name DataTypes
    * @readonly
-   * @enum {Symbol}
+   * @enum {string}
    */
   DataTypes: {
     /** @memberof DataTypes */
     Boolean: 'boolean',
     Function: 'function',
+    Number: 'number',
     Object: 'object',
     String: 'string',
   },
   /**
-   * Errors.
+   * Error codes of {@link GmqError}. The names are the same as the Rust implementation.
    *
    * @name Errors
    * @readonly
    * @enum {string}
    */
   Errors: {
-    NoMsgHandler: 'no message handler',
-    NotConnected: 'not connected',
-    QueueIsReceiver: 'this queue is a receiver',
+    /**
+     * The confirm of a reliable queue is not received in time. The message may have been
+     * delivered.
+     */
+    ConfirmTimeout: 'ConfirmTimeout',
+    /** The connection or the queue is not connected in time. */
+    ConnectTimeout: 'ConnectTimeout',
+    /**
+     * The connection or the channel is closed before receiving the confirm of a reliable queue.
+     * The message may have been delivered.
+     */
+    ConnectionLost: 'ConnectionLost',
+    /** The broker rejected the message of a reliable queue. */
+    Nacked: 'Nacked',
+    /** The queue does not have the message handler. */
+    NoMsgHandler: 'NoMsgHandler',
+    /**
+     * The connection is not connected or the queue (topic) is not connected
+     * (declared/subscribed).
+     */
+    NotConnected: 'NotConnected',
+    /** The queue is a receiver that cannot send messages. */
+    QueueIsReceiver: 'QueueIsReceiver',
+    /** No receiver can receive the message of a reliable unicast queue. */
+    Unroutable: 'Unroutable',
+    /** The message exceeds the maximum packet size of the connection (MQTT only). */
+    PacketTooLarge: 'PacketTooLarge',
   },
   /**
    * Events.
@@ -63,6 +88,10 @@ module.exports = {
    * @enum {string}
    */
   Events: {
+    /**
+     * Errors of connections and queues. The event is emitted only when there are listeners, so
+     * errors without listeners do not throw.
+     */
     Error: 'error',
     Status: 'status',
   },
@@ -75,11 +104,11 @@ module.exports = {
    * @enum {Symbol}
    */
   Status: {
-    Closing: Symbol(),
-    Closed: Symbol(),
-    Connecting: Symbol(),
-    Connected: Symbol(),
-    Disconnected: Symbol(),
+    Closing: Symbol('Closing'),
+    Closed: Symbol('Closed'),
+    Connecting: Symbol('Connecting'),
+    Connected: Symbol('Connected'),
+    Disconnected: Symbol('Disconnected'),
   },
 };
 </code></pre>
@@ -92,13 +121,13 @@ module.exports = {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#Status">Status</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpMessage.html">AmqpMessage</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="GmqError.html">GmqError</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttMessage.html">MqttMessage</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#AMQPLIB_NACKED">AMQPLIB_NACKED</a></li><li><a href="global.html#DEFER_ACK">DEFER_ACK</a></li><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#ERROR_MESSAGES">ERROR_MESSAGES</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#PERSISTENT_EXPIRY">PERSISTENT_EXPIRY</a></li><li><a href="global.html#REASON_NO_MATCHING_SUBSCRIBERS">REASON_NO_MATCHING_SUBSCRIBERS</a></li><li><a href="global.html#SEQ_HEADER">SEQ_HEADER</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#discardChannel">discardChannel</a></li><li><a href="global.html#emitError">emitError</a></li><li><a href="global.html#getHeaders">getHeaders</a></li><li><a href="global.html#normalizeProps">normalizeProps</a></li><li><a href="global.html#propsLen">propsLen</a></li><li><a href="global.html#publishPacketSize">publishPacketSize</a></li><li><a href="global.html#randomString">randomString</a></li><li><a href="global.html#toUserProperties">toUserProperties</a></li><li><a href="global.html#validateTimeout">validateTimeout</a></li><li><a href="global.html#validateTlsOptions">validateTlsOptions</a></li><li><a href="global.html#validateUint">validateUint</a></li><li><a href="global.html#varIntLen">varIntLen</a></li><li><a href="global.html#waitConnected">waitConnected</a></li><li><a href="global.html#withTimeout">withTimeout</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

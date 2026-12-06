@@ -93,7 +93,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line55">line 55</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line141">line 141</a>
     </li></ul></dd>
     
 
@@ -164,7 +164,7 @@
 
 
 <div class="description">
-    Use this if the message is processed successfully.
+    Use this if the message is processed successfully. This is the same as `msg.ack()`.
 </div>
 
 
@@ -206,7 +206,7 @@
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#AmqpMessage">AmqpMessage</a></span>
+<span class="param-type"><a href="AmqpMessage.html">AmqpMessage</a></span>
 
 
             
@@ -257,7 +257,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line270">line 270</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line443">line 443</a>
     </li></ul></dd>
     
 
@@ -287,7 +287,7 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        Wrong arguments.
         </div>
     </dt>
     <dd></dd>
@@ -353,6 +353,187 @@
     
 
     
+    <h4 class="name" id="checkMsgSize"><span class="type-signature"></span>checkMsgSize<span class="signature">(_payloadLen, _props<span class="signature-attributes">opt</span>)</span><span class="type-signature"></span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    To check if the message can be sent. AMQP has no message size limit in the client side, so
+this always passes.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>_payloadLen</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The payload size in bytes.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>_props</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="global.html#MsgProps">MsgProps</a></span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The message properties.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line340">line 340</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    
     <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
@@ -361,7 +542,7 @@
 
 
 <div class="description">
-    To close the queue. You can use `await` to get the result or listen events.
+    To close the queue.
 </div>
 
 
@@ -405,7 +586,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line197">line 197</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line301">line 301</a>
     </li></ul></dd>
     
 
@@ -482,7 +663,8 @@
 
 
 <div class="description">
-    To connect to the message queue. The `AmqpQueue` will report status with Status.
+    To connect to the message queue. The `AmqpQueue` will report status with Status and
+reconnect automatically.
 </div>
 
 
@@ -526,7 +708,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line175">line 175</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line261">line 261</a>
     </li></ul></dd>
     
 
@@ -556,7 +738,175 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        `NoMsgHandler` for receivers without the message handler.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="GmqError.html">GmqError</a></span>
+
+
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+
+    
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="connectAsync"><span class="type-signature">(async) </span>connectAsync<span class="signature">(timeoutMillis)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    To connect to the message queue and wait for the connected status, the first error or the
+timeout. The queue keeps reconnecting after errors and the timeout.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>timeoutMillis</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line284">line 284</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Throws:</h5>
+
+        
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        The first error, or `GmqError` with `NoMsgHandler`, `ConnectTimeout` or
+        `NotConnected`.
         </div>
     </dt>
     <dd></dd>
@@ -580,6 +930,24 @@
     
 
 
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
@@ -643,7 +1011,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line143">line 143</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line229">line 229</a>
     </li></ul></dd>
     
 
@@ -705,7 +1073,8 @@
 
 
 <div class="description">
-    To requeue the message and the broker will send the message in the future.
+    To requeue the message and the broker will send the message in the future. This is the same
+as `msg.nack()`.
 </div>
 
 
@@ -747,7 +1116,7 @@
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#AmqpMessage">AmqpMessage</a></span>
+<span class="param-type"><a href="AmqpMessage.html">AmqpMessage</a></span>
 
 
             
@@ -798,7 +1167,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line290">line 290</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line460">line 460</a>
     </li></ul></dd>
     
 
@@ -828,7 +1197,7 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        Wrong arguments.
         </div>
     </dt>
     <dd></dd>
@@ -946,7 +1315,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line134">line 134</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line220">line 220</a>
     </li></ul></dd>
     
 
@@ -1000,7 +1369,7 @@
     
 
     
-    <h4 class="name" id="sendMsg"><span class="type-signature">(async) </span>sendMsg<span class="signature">(payload)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
+    <h4 class="name" id="sendMsg"><span class="type-signature">(async) </span>sendMsg<span class="signature">(payload, props<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -1008,7 +1377,7 @@
 
 
 <div class="description">
-    To send a message (for senders only).
+    To send a message (for senders only). The reliable queue waits for the publisher confirm.
 </div>
 
 
@@ -1031,6 +1400,8 @@
 
         <th>Type</th>
 
+        
+        <th>Attributes</th>
         
 
         
@@ -1057,10 +1428,51 @@
             </td>
 
             
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
 
             
 
             <td class="description last">The raw data to be sent.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>props</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="global.html#MsgProps">MsgProps</a></span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The message properties.</td>
         </tr>
 
     
@@ -1101,7 +1513,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line232">line 232</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line353">line 353</a>
     </li></ul></dd>
     
 
@@ -1155,14 +1567,29 @@
     
         <li>
 
-    <div class="param-desc">
-    
-        
-<span class="param-type"><a href="SdkError.html">SdkError</a></span>
+<dl>
+    <dt>
+        <div class="param-desc">
+        `QueueIsReceiver`, `NotConnected`, `Nacked`, `Unroutable`,
+        `ConfirmTimeout` or `ConnectionLost`.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="GmqError.html">GmqError</a></span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -1197,7 +1624,7 @@
     
 
     
-    <h4 class="name" id="setMsgHandler"><span class="type-signature"></span>setMsgHandler<span class="signature">(handler<span class="signature-attributes">nullable</span>)</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="setMsgHandler"><span class="type-signature"></span>setMsgHandler<span class="signature">(handler)</span><span class="type-signature"></span></h4>
     
 
     
@@ -1229,8 +1656,6 @@
         <th>Type</th>
 
         
-        <th>Attributes</th>
-        
 
         
 
@@ -1255,16 +1680,6 @@
             
             </td>
 
-            
-                <td class="attributes">
-                
-
-                
-                    &lt;nullable><br>
-                
-
-                
-                </td>
             
 
             
@@ -1310,7 +1725,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line162">line 162</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line248">line 248</a>
     </li></ul></dd>
     
 
@@ -1427,7 +1842,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line152">line 152</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line238">line 238</a>
     </li></ul></dd>
     
 
@@ -1497,7 +1912,7 @@
 
 
 <div class="description">
-    Queue error event.
+    Queue error event. This is emitted only when there are listeners.
 </div>
 
 
@@ -1551,7 +1966,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line17">line 17</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line26">line 26</a>
     </li></ul></dd>
     
 
@@ -1649,7 +2064,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line24">line 24</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line33">line 33</a>
     </li></ul></dd>
     
 
@@ -1968,7 +2383,7 @@
             
 
             <td class="description last">Time in milliseconds from disconnection to
-         reconnection.</td>
+         reconnection. Zero uses the default value.</td>
         </tr>
 
     
@@ -2049,6 +2464,46 @@
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>confirmTimeoutMillis</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    10000
+                
+                </td>
+            
+
+            <td class="description last">Time in milliseconds to wait for the
+         publisher confirm of reliable senders. Zero uses the default value.</td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -2116,7 +2571,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line79">line 79</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line167">line 167</a>
     </li></ul></dd>
     
 
@@ -2209,7 +2664,7 @@
 
 
 <div class="description">
-    Use this if the message is processed successfully.
+    Use this if the message is processed successfully. This is the same as `msg.ack()`.
 </div>
 
 
@@ -2251,7 +2706,7 @@
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#AmqpMessage">AmqpMessage</a></span>
+<span class="param-type"><a href="AmqpMessage.html">AmqpMessage</a></span>
 
 
             
@@ -2302,7 +2757,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line270">line 270</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line443">line 443</a>
     </li></ul></dd>
     
 
@@ -2332,7 +2787,7 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        Wrong arguments.
         </div>
     </dt>
     <dd></dd>
@@ -2398,6 +2853,187 @@
     
 
     
+    <h4 class="name" id="checkMsgSize"><span class="type-signature"></span>checkMsgSize<span class="signature">(_payloadLen, _props<span class="signature-attributes">opt</span>)</span><span class="type-signature"></span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    To check if the message can be sent. AMQP has no message size limit in the client side, so
+this always passes.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>_payloadLen</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The payload size in bytes.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>_props</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="global.html#MsgProps">MsgProps</a></span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The message properties.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line340">line 340</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    
     <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
@@ -2406,7 +3042,7 @@
 
 
 <div class="description">
-    To close the queue. You can use `await` to get the result or listen events.
+    To close the queue.
 </div>
 
 
@@ -2450,7 +3086,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line197">line 197</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line301">line 301</a>
     </li></ul></dd>
     
 
@@ -2527,7 +3163,8 @@
 
 
 <div class="description">
-    To connect to the message queue. The `AmqpQueue` will report status with Status.
+    To connect to the message queue. The `AmqpQueue` will report status with Status and
+reconnect automatically.
 </div>
 
 
@@ -2571,7 +3208,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line175">line 175</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line261">line 261</a>
     </li></ul></dd>
     
 
@@ -2601,7 +3238,175 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        `NoMsgHandler` for receivers without the message handler.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="GmqError.html">GmqError</a></span>
+
+
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+
+    
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="connectAsync"><span class="type-signature">(async) </span>connectAsync<span class="signature">(timeoutMillis)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    To connect to the message queue and wait for the connected status, the first error or the
+timeout. The queue keeps reconnecting after errors and the timeout.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>timeoutMillis</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line284">line 284</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Throws:</h5>
+
+        
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        The first error, or `GmqError` with `NoMsgHandler`, `ConnectTimeout` or
+        `NotConnected`.
         </div>
     </dt>
     <dd></dd>
@@ -2625,6 +3430,24 @@
     
 
 
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
@@ -2688,7 +3511,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line143">line 143</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line229">line 229</a>
     </li></ul></dd>
     
 
@@ -2750,7 +3573,8 @@
 
 
 <div class="description">
-    To requeue the message and the broker will send the message in the future.
+    To requeue the message and the broker will send the message in the future. This is the same
+as `msg.nack()`.
 </div>
 
 
@@ -2792,7 +3616,7 @@
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#AmqpMessage">AmqpMessage</a></span>
+<span class="param-type"><a href="AmqpMessage.html">AmqpMessage</a></span>
 
 
             
@@ -2843,7 +3667,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line290">line 290</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line460">line 460</a>
     </li></ul></dd>
     
 
@@ -2873,7 +3697,7 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong usage.
+        Wrong arguments.
         </div>
     </dt>
     <dd></dd>
@@ -2991,7 +3815,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line134">line 134</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line220">line 220</a>
     </li></ul></dd>
     
 
@@ -3045,7 +3869,7 @@
     
 
     
-    <h4 class="name" id="sendMsg"><span class="type-signature">(async) </span>sendMsg<span class="signature">(payload)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
+    <h4 class="name" id="sendMsg"><span class="type-signature">(async) </span>sendMsg<span class="signature">(payload, props<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -3053,7 +3877,7 @@
 
 
 <div class="description">
-    To send a message (for senders only).
+    To send a message (for senders only). The reliable queue waits for the publisher confirm.
 </div>
 
 
@@ -3076,6 +3900,8 @@
 
         <th>Type</th>
 
+        
+        <th>Attributes</th>
         
 
         
@@ -3102,10 +3928,51 @@
             </td>
 
             
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
 
             
 
             <td class="description last">The raw data to be sent.</td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>props</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="global.html#MsgProps">MsgProps</a></span>
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last">The message properties.</td>
         </tr>
 
     
@@ -3146,7 +4013,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line232">line 232</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line353">line 353</a>
     </li></ul></dd>
     
 
@@ -3200,14 +4067,29 @@
     
         <li>
 
-    <div class="param-desc">
-    
-        
-<span class="param-type"><a href="SdkError.html">SdkError</a></span>
+<dl>
+    <dt>
+        <div class="param-desc">
+        `QueueIsReceiver`, `NotConnected`, `Nacked`, `Unroutable`,
+        `ConfirmTimeout` or `ConnectionLost`.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="GmqError.html">GmqError</a></span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -3242,7 +4124,7 @@
     
 
     
-    <h4 class="name" id="setMsgHandler"><span class="type-signature"></span>setMsgHandler<span class="signature">(handler<span class="signature-attributes">nullable</span>)</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="setMsgHandler"><span class="type-signature"></span>setMsgHandler<span class="signature">(handler)</span><span class="type-signature"></span></h4>
     
 
     
@@ -3274,8 +4156,6 @@
         <th>Type</th>
 
         
-        <th>Attributes</th>
-        
 
         
 
@@ -3300,16 +4180,6 @@
             
             </td>
 
-            
-                <td class="attributes">
-                
-
-                
-                    &lt;nullable><br>
-                
-
-                
-                </td>
             
 
             
@@ -3355,7 +4225,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line162">line 162</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line248">line 248</a>
     </li></ul></dd>
     
 
@@ -3472,7 +4342,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line152">line 152</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line238">line 238</a>
     </li></ul></dd>
     
 
@@ -3542,7 +4412,7 @@
 
 
 <div class="description">
-    Queue error event.
+    Queue error event. This is emitted only when there are listeners.
 </div>
 
 
@@ -3596,7 +4466,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line17">line 17</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line26">line 26</a>
     </li></ul></dd>
     
 
@@ -3694,7 +4564,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line24">line 24</a>
+        <a href="amqp-queue.js.html">amqp-queue.js</a>, <a href="amqp-queue.js.html#line33">line 33</a>
     </li></ul></dd>
     
 
@@ -3736,13 +4606,13 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#Status">Status</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpMessage.html">AmqpMessage</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="GmqError.html">GmqError</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttMessage.html">MqttMessage</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#AMQPLIB_NACKED">AMQPLIB_NACKED</a></li><li><a href="global.html#DEFER_ACK">DEFER_ACK</a></li><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#ERROR_MESSAGES">ERROR_MESSAGES</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#PERSISTENT_EXPIRY">PERSISTENT_EXPIRY</a></li><li><a href="global.html#REASON_NO_MATCHING_SUBSCRIBERS">REASON_NO_MATCHING_SUBSCRIBERS</a></li><li><a href="global.html#SEQ_HEADER">SEQ_HEADER</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#discardChannel">discardChannel</a></li><li><a href="global.html#emitError">emitError</a></li><li><a href="global.html#getHeaders">getHeaders</a></li><li><a href="global.html#normalizeProps">normalizeProps</a></li><li><a href="global.html#propsLen">propsLen</a></li><li><a href="global.html#publishPacketSize">publishPacketSize</a></li><li><a href="global.html#randomString">randomString</a></li><li><a href="global.html#toUserProperties">toUserProperties</a></li><li><a href="global.html#validateTimeout">validateTimeout</a></li><li><a href="global.html#validateTlsOptions">validateTlsOptions</a></li><li><a href="global.html#validateUint">validateUint</a></li><li><a href="global.html#varIntLen">varIntLen</a></li><li><a href="global.html#waitConnected">waitConnected</a></li><li><a href="global.html#withTimeout">withTimeout</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

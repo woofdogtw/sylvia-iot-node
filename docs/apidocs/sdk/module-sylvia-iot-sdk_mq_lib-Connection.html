@@ -28,7 +28,8 @@
 
 <header>
     
-        <h2><span class="attribs"><span class="type-signature"></span></span>Connection<span class="signature">()</span><span class="type-signature"></span></h2>
+        <h2><span class="attribs"><span class="type-signature"></span></span>
+            <span class="ancestors"><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a>~</span>Connection<span class="signature">()</span><span class="type-signature"></span></h2>
         
     
 </header>
@@ -49,7 +50,8 @@
 
 
 <div class="description">
-    The connection object with reference count for pool management.
+    The connection object with reference count for pool management. The connection pool is a
+`Map<string, Connection>` and the key is the host URI (and the prefetch for MQTT).
 </div>
 
 
@@ -93,7 +95,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line79">line 79</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line82">line 82</a>
     </li></ul></dd>
     
 
@@ -196,7 +198,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line99">line 99</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line103">line 103</a>
     </li></ul></dd>
     
 
@@ -268,7 +270,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line105">line 105</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line109">line 109</a>
     </li></ul></dd>
     
 
@@ -306,7 +308,8 @@
 
 <header>
     
-        <h2><span class="attribs"><span class="type-signature"></span></span>Connection<span class="signature">(conn)</span><span class="type-signature"></span></h2>
+        <h2><span class="attribs"><span class="type-signature"></span></span>
+            <span class="ancestors"><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a>~</span>Connection<span class="signature">(conn)</span><span class="type-signature"></span></h2>
         
     
 </header>
@@ -419,7 +422,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line89">line 89</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line93">line 93</a>
     </li></ul></dd>
     
 
@@ -449,7 +452,7 @@
 <dl>
     <dt>
         <div class="param-desc">
-        Wrong host scheme.
+        Wrong arguments.
         </div>
     </dt>
     <dd></dd>
@@ -551,7 +554,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line99">line 99</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line103">line 103</a>
     </li></ul></dd>
     
 
@@ -623,7 +626,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line105">line 105</a>
+        <a href="mq_lib.js.html">mq/lib.js</a>, <a href="mq_lib.js.html#line109">line 109</a>
     </li></ul></dd>
     
 
@@ -657,13 +660,13 @@
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

@@ -28,27 +28,33 @@
         <article>
             <pre class="prettyprint source linenums"><code>'use strict';
 
-const { EventEmitter } = require('events');
-const { URL } = require('url');
+const { DataTypes, Status } = require('general-mq').constants;
 
-const gmq = require('general-mq');
-const { AmqpQueue, MqttQueue, SdkError } = gmq;
-const { DataTypes, Status, Events } = gmq.constants;
+const { CtrlOp, Errors, Format } = require('./constants');
 const {
-  Connection,
-  DataMqStatus,
-  CtrlAddDevice,
-  CtrlAddDeviceBulk,
-  CtrlAddDeviceRange,
-  CtrlDelDevice,
-  CtrlDelDeviceBulk,
-  CtrlDelDeviceRange,
-  Options,
+  MgrState,
+  bytesToJson,
+  closeQueues,
   getConnection,
+  handleMessage,
+  jsonToBytes,
   newDataQueues,
-  removeConnection,
-} = require('./lib');
-const { MgrStatus } = require('./constants');
+  optionalString,
+  parseHex,
+  parseTime,
+  requireString,
+  sendMsg,
+  toNumber,
+  validJsonObject,
+  validateExtension,
+  validateMgrArgs,
+  watchQueues,
+} = require('../lib/mq');
+const {
+  sylvia_iot: {
+    sdk: { v1: msg },
+  },
+} = require('./msg/sylvia-iot-sdk');
 
 /**
  * Uplink data from network to broker.
@@ -85,101 +91,79 @@ const { MgrStatus } = require('./constants');
  * Network control message from broker to network.
  *
  * @typedef {Object} NetCtrlMsg
- * @property {string} operation
+ * @property {CtrlOp} operation
  * @property {Date} time
  * @property {CtrlAddDevice|CtrlAddDeviceBulk|CtrlAddDeviceRange|CtrlDelDevice|CtrlDelDeviceBulk|CtrlDelDeviceRange} new
  */
 
 /**
- * Connection status event.
+ * The handler of the `NetworkMgr`. Data handlers run in the consumer span of the message, so
+ * sending data in handlers continues the trace.
  *
- * @event NetworkMgr#status
- * @type {Status}
+ * @typedef {Object} NetMgrHandler
+ * @property {function(NetworkMgr, MgrStatus)} onStatusChange Fired when one of the manager's
+ *           queues encounters a state change.
+ * @property {function(NetworkMgr, Error)} [onError] Fired when a queue error occurs.
+ * @property {function(NetworkMgr, NetDlData): Promise} onDlData Fired when a `NetDlData` data is
+ *           received. Reject (throw) will NACK the data. The data may will be received again
+ *           depending on the protocol (such as AMQP).
+ * @property {function(NetworkMgr, NetCtrlMsg): Promise} onCtrl Fired when a `NetCtrlMsg` data is
+ *           received. Reject (throw) will NACK the data.
  */
 
-/**
- * @typedef {Object} NetMgrMsgHandlers
- * @property {OnNetDlData} onDlData
- * @property {OnNetCtrl} onCtrl
- */
+const QUEUE_PREFIX = 'broker.network';
 
-/**
- * @callback OnNetDlData
- * @param {NetworkMgr} mgr
- * @param {NetDlData} data
- * @param {function} callback
- *   @param {?Error} callback.err Use error to NACK the message.
- */
-
-/**
- * @callback OnNetCtrl
- * @param {NetworkMgr} mgr
- * @param {NetCtrlMsg} data
- * @param {function} callback
- *   @param {?Error} callback.err Use error to NACK the message.
- */
+/** The operations of the protobuf `NetworkCtrl.operation` oneof. */
+const PB_CTRL_OPS = {
+  addDevice: CtrlOp.AddDevice,
+  addDeviceBulk: CtrlOp.AddDeviceBulk,
+  addDeviceRange: CtrlOp.AddDeviceRange,
+  delDevice: CtrlOp.DelDevice,
+  delDeviceBulk: CtrlOp.DelDeviceBulk,
+  delDeviceRange: CtrlOp.DelDeviceRange,
+};
 
 /**
  * The manager for network queues.
  *
  * @class NetworkMgr
- * @fires NetworkMgr#status
  */
-class NetworkMgr extends EventEmitter {
+class NetworkMgr {
   /**
+   * The connection is created (or shared from the pool) and the queues are connected
+   * automatically.
+   *
    * @param {Map&lt;string, Connection>} connPool
-   * @param {URL} hostUri
+   * @param {URL|string} hostUri
    * @param {Options} opts
-   * @param {NetMgrMsgHandlers} handler
+   * @param {NetMgrHandler} handler
    * @throws {Error} Wrong arguments.
    */
   constructor(connPool, hostUri, opts, handler) {
-    super();
+    const uri = validateMgrArgs(connPool, hostUri, opts, handler, ['onDlData', 'onCtrl']);
 
-    if (!connPool || !(connPool instanceof Map)) {
-      throw Error('`connPool` is not a Connection pool map');
-    } else if (!hostUri || !(hostUri instanceof URL) || !URL.canParse(hostUri.toString())) {
-      throw Error('`hostUri` is not a valid URI');
-    } else if (!opts || typeof opts !== DataTypes.Object || Array.isArray(opts)) {
-      throw Error('`opts` is not an object');
-    } else if (!handler || typeof handler !== DataTypes.Object || Array.isArray(handler)) {
-      throw Error('`handler` is not an object');
-    } else if (
-      typeof handler.onDlData !== DataTypes.Function ||
-      typeof handler.onCtrl !== DataTypes.Function
-    ) {
-      throw Error('`onDlData` and `onCtrl` must be functions');
-    }
-
-    const conn = getConnection(connPool, hostUri);
+    const { conn, key } = getConnection(connPool, uri, opts);
     const queues = newDataQueues(conn, opts, QUEUE_PREFIX, true);
-    conn.conn.connect();
 
-    this.#opts = { ...opts };
+    this.#opts = { ...opts, format: opts.format || Format.Json };
     this.#connPool = connPool;
-    this.#hostUri = hostUri.toString();
+    this.#connKey = key;
     this.#uldata = queues.uldata;
     this.#dldata = queues.dldata;
     this.#dldataResult = queues.dldataResult;
     this.#ctrl = queues.ctrl;
-    this.#status = MgrStatus.NotReady;
-    this.#mgrMsgHandler = handler;
+    this.#queues = [this.#uldata, this.#dldata, this.#dldataResult, this.#ctrl];
+    this.#state = new MgrState(this, handler, this.#queues);
 
-    this.#uldata.on(Events.Status, this.#gmqStatusHandler.bind(this));
-    this.#uldata.connect();
-
-    this.#dldata.on(Events.Status, this.#gmqStatusHandler.bind(this));
-    this.#dldata.setMsgHandler(this.#gmqMsgHandler.bind(this));
-    this.#dldata.connect();
-
-    this.#dldataResult.on(Events.Status, this.#gmqStatusHandler.bind(this));
-    this.#dldataResult.connect();
-
-    this.#ctrl.on(Events.Status, this.#gmqStatusHandler.bind(this));
-    this.#ctrl.setMsgHandler(this.#gmqMsgHandler.bind(this));
-    this.#ctrl.connect();
-
-    conn.count += 4;
+    const msgHandlers = new Map([
+      [this.#dldata, (q, m) => handleMessage(q, m, decodeDlData, (d) => handler.onDlData(this, d))],
+      [this.#ctrl, (q, m) => handleMessage(q, m, decodeCtrl, (d) => handler.onCtrl(this, d))],
+    ]);
+    watchQueues(this.#state, this.#queues, msgHandlers);
+    for (const queue of this.#queues) {
+      queue.connect();
+    }
+    conn.count += this.#queues.length;
   }
 
   /**
@@ -214,11 +198,23 @@ class NetworkMgr extends EventEmitter {
    * @returns {MgrStatus} Manager status.
    */
   status() {
-    return this.#status;
+    return this.#state.status();
   }
 
   /**
-   * @returns {DataMqStatus} Manager status.
+   * To wait for `Ready`.
+   *
+   * @async
+   * @param {number} [timeoutMillis] Zero or `undefined` means no timeout.
+   * @returns {Promise&lt;void>}
+   * @throws {GmqError} `ConnectTimeout` for the timeout or `NotConnected` for closing.
+   */
+  waitReady(timeoutMillis) {
+    return this.#state.waitReady(timeoutMillis);
+  }
+
+  /**
+   * @returns {DataMqStatus} Detail status of each message queue. Please ignore `dldataResp`.
    */
   mqStatus() {
     return {
@@ -235,141 +231,92 @@ class NetworkMgr extends EventEmitter {
    * The underlying connection will be closed when there are no queues use it.
    *
    * @async
+   * @returns {Promise&lt;void>}
    * @throws {SdkError}
    */
   async close() {
-    this.#uldata.removeAllListeners();
-    await this.#uldata.close();
-    this.#dldata.removeAllListeners();
-    await this.#dldata.close();
-    this.#dldataResult.removeAllListeners();
-    await this.#dldataResult.close();
-    this.#ctrl.removeAllListeners();
-    await this.#ctrl.close();
-    await removeConnection(this.#connPool, this.#hostUri, 4);
+    await closeQueues(this.#state, this.#queues, this.#connPool, this.#connKey);
   }
 
   /**
-   * Send uplink data to the broker.
+   * Send uplink data `NetUlData` to the broker. The data is sent in the background after checking
+   * the message size, and errors such as `PacketTooLarge` are thrown immediately.
    *
-   * @async
+   * The trace context of the active context is propagated with message headers.
+   *
    * @param {NetUlData} data
    * @throws {Error} Wrong arguments.
-   * @throws {SdkError}
+   * @throws {GmqError} `PacketTooLarge`.
    */
-  async sendUlData(data) {
+  sendUlData(data) {
     if (!data || typeof data !== DataTypes.Object || Array.isArray(data)) {
       throw Error('`data` is not an object');
-    } else if (!data.time || !(data.time instanceof Date) || isNaN(data.time.getTime())) {
+    } else if (!(data.time instanceof Date) || Number.isNaN(data.time.getTime())) {
       throw Error('`data.time` is not a Date');
     } else if (!data.networkAddr || typeof data.networkAddr !== DataTypes.String) {
-      throw Error('`data.networkAddr` is not a string');
+      throw Error(Errors.ErrParamNetDev);
     } else if (!(data.data instanceof Buffer)) {
       throw Error('`data.data` is not a Buffer');
-    } else if (
-      data.extension !== undefined &amp;&amp;
-      (!data.extension ||
-        typeof data.extension !== DataTypes.Object ||
-        Array.isArray(data.extension))
-    ) {
-      throw Error('`data.extension` is not an object');
     }
+    validateExtension(data.extension, 'data.extension');
 
-    const uldata = {
-      time: data.time.toISOString(),
-      networkAddr: data.networkAddr,
-      data: data.data.toString('hex'),
-      extension: data.extension || undefined,
-    };
-    const payload = Buffer.from(JSON.stringify(uldata));
-    await this.#uldata.sendMsg(payload);
+    let payload;
+    if (this.#opts.format === Format.Protobuf) {
+      const uldata = { time: data.time.getTime(), networkAddr: data.networkAddr, data: data.data };
+      if (data.extension) {
+        uldata.extension = jsonToBytes(data.extension);
+      }
+      payload = Buffer.from(msg.NetworkUlData.encode(uldata).finish());
+    } else {
+      payload = Buffer.from(
+        JSON.stringify({
+          time: data.time.toISOString(),
+          networkAddr: data.networkAddr,
+          data: data.data.toString('hex'),
+          extension: data.extension || undefined,
+        }),
+      );
+    }
+    sendMsg(this.#uldata, this.#opts.format, payload);
   }
 
   /**
-   * Send downlink result data to the broker.
+   * Send downlink result data `NetDlDataResult` to the broker. The data is sent in the background
+   * after checking the message size, and errors such as `PacketTooLarge` are thrown immediately.
    *
-   * @async
+   * The trace context of the active context is propagated with message headers.
+   *
    * @param {NetDlDataResult} data
    * @throws {Error} Wrong arguments.
-   * @throws {SdkError}
+   * @throws {GmqError} `PacketTooLarge`.
    */
-  async sendDlDataResult(data) {
+  sendDlDataResult(data) {
     if (!data || typeof data !== DataTypes.Object || Array.isArray(data)) {
       throw Error('`data` is not an object');
     } else if (!data.dataId || typeof data.dataId !== DataTypes.String) {
-      throw Error('`data.dataId` is not a string');
+      throw Error(Errors.ErrParamDataId);
     } else if (!Number.isInteger(data.status)) {
       throw Error('`data.status` is not an integer');
-    } else if (data.message !== undefined &amp;&amp; typeof data.message !== DataTypes.String) {
-      throw Error('`data.message` is not a string');
     }
+    optionalString(data.message, 'data.message');
 
-    const dldataResult = {
-      dataId: data.dataId,
-      status: data.status,
-      message: data.message || undefined,
-    };
-    const payload = Buffer.from(JSON.stringify(dldataResult));
-    await this.#dldataResult.sendMsg(payload);
-  }
-
-  /**
-   * The handler for the gmq.Queue#status events.
-   */
-  #gmqStatusHandler(_status) {
-    let status;
-    if (
-      this.#uldata.status() === Status.Connected &amp;&amp;
-      this.#dldata.status() === Status.Connected &amp;&amp;
-      this.#dldataResult.status() === Status.Connected &amp;&amp;
-      this.#ctrl.status() === Status.Connected
-    ) {
-      status = MgrStatus.Ready;
+    let payload;
+    if (this.#opts.format === Format.Protobuf) {
+      const result = { dataId: data.dataId, status: data.status };
+      if (data.message) {
+        result.message = data.message;
+      }
+      payload = Buffer.from(msg.DlDataResult.encode(result).finish());
     } else {
-      status = MgrStatus.NotReady;
+      payload = Buffer.from(
+        JSON.stringify({
+          dataId: data.dataId,
+          status: data.status,
+          message: data.message || undefined,
+        }),
+      );
     }
-
-    if (this.#status === status) {
-      return;
-    }
-    this.#status = status;
-    this.emit(Events.Status, status);
-  }
-
-  /**
-   * The message handler for the gmq.Queue.
-   */
-  #gmqMsgHandler(queue, msg) {
-    let data;
-    try {
-      data = JSON.parse(msg.payload.toString());
-    } catch (e) {
-      queue.ack(msg);
-      return;
-    }
-
-    if (queue.name() === this.#dldata.name()) {
-      data.pub = new Date(data.pub);
-      data.data = Buffer.from(data.data, 'hex');
-      this.#mgrMsgHandler.onDlData(this, data, (err) => {
-        if (err) {
-          this.#dldata.nack(msg);
-        } else {
-          this.#dldata.ack(msg);
-        }
-      });
-    } else if (queue.name() === this.#ctrl.name()) {
-      data.time = new Date(data.time);
-      this.#mgrMsgHandler.onCtrl(this, data, (err) => {
-        if (err) {
-          this.#ctrl.nack(msg);
-        } else {
-          this.#ctrl.ack(msg);
-        }
-      });
-    } else {
-      return;
-    }
+    sendMsg(this.#dldataResult, this.#opts.format, payload);
   }
 
   /** @type {Options} */
@@ -385,7 +332,7 @@ class NetworkMgr extends EventEmitter {
    *
    * @type {string}
    */
-  #hostUri;
+  #connKey;
   /** @type {AmqpQueue|MqttQueue} */
   #uldata;
   /** @type {AmqpQueue|MqttQueue} */
@@ -394,13 +341,105 @@ class NetworkMgr extends EventEmitter {
   #dldataResult;
   /** @type {AmqpQueue|MqttQueue} */
   #ctrl;
-  /** @type {Status} */
-  #status;
-  /** @type {NetMgrMsgHandlers} */
-  #mgrMsgHandler;
+  /** @type {Array&lt;AmqpQueue|MqttQueue>} */
+  #queues;
+  /** @type {MgrState} */
+  #state;
 }
 
-const QUEUE_PREFIX = 'broker.network';
+/**
+ * @param {Buffer} payload
+ * @param {Format} format
+ * @returns {NetDlData}
+ * @throws {Error} Invalid data.
+ */
+function decodeDlData(payload, format) {
+  if (format === Format.Protobuf) {
+    const data = msg.NetworkDlData.decode(payload);
+    return {
+      dataId: data.dataId,
+      pub: new Date(toNumber(data.pub)),
+      expiresIn: toNumber(data.expiresIn),
+      networkAddr: data.networkAddr,
+      data: Buffer.from(data.data),
+      extension: Object.hasOwn(data, 'extension') ? bytesToJson(data.extension) : undefined,
+    };
+  }
+
+  const data = JSON.parse(payload.toString());
+  if (!Number.isInteger(data.expiresIn)) {
+    throw Error('`expiresIn` is not an integer');
+  }
+  return {
+    dataId: requireString(data.dataId, 'dataId'),
+    pub: parseTime(data.pub),
+    expiresIn: data.expiresIn,
+    networkAddr: requireString(data.networkAddr, 'networkAddr'),
+    data: parseHex(data.data),
+    extension: validJsonObject(data.extension),
+  };
+}
+
+/**
+ * @param {Buffer} payload
+ * @param {Format} format
+ * @returns {NetCtrlMsg}
+ * @throws {Error} Invalid data.
+ */
+function decodeCtrl(payload, format) {
+  if (format === Format.Protobuf) {
+    const data = msg.NetworkCtrl.decode(payload);
+    const operation = PB_CTRL_OPS[data.operation];
+    if (!operation) {
+      throw Error('unknown operation');
+    }
+    return {
+      operation,
+      time: new Date(toNumber(data.time)),
+      new: ctrlNew(operation, data[data.operation]),
+    };
+  }
+
+  const data = JSON.parse(payload.toString());
+  if (!Object.values(CtrlOp).includes(data.operation)) {
+    throw Error('unknown operation');
+  }
+  return {
+    operation: data.operation,
+    time: parseTime(data.time),
+    new: ctrlNew(data.operation, data.new),
+  };
+}
+
+/**
+ * To validate and copy the content of the control message.
+ *
+ * @param {CtrlOp} operation
+ * @param {Object} value
+ * @returns {Object}
+ * @throws {Error} Invalid data.
+ */
+function ctrlNew(operation, value) {
+  if (!value || typeof value !== DataTypes.Object) {
+    throw Error('`new` is not an object');
+  }
+  switch (operation) {
+    case CtrlOp.AddDevice:
+    case CtrlOp.DelDevice:
+      return { networkAddr: requireString(value.networkAddr, 'networkAddr') };
+    case CtrlOp.AddDeviceBulk:
+    case CtrlOp.DelDeviceBulk:
+      if (!Array.isArray(value.networkAddrs)) {
+        throw Error('`networkAddrs` is not an array');
+      }
+      return { networkAddrs: value.networkAddrs.map((a) => requireString(a, 'networkAddrs')) };
+    default:
+      return {
+        startAddr: requireString(value.startAddr, 'startAddr'),
+        endAddr: requireString(value.endAddr, 'endAddr'),
+      };
+  }
+}
 
 module.exports = {
   NetworkMgr,
@@ -415,13 +454,13 @@ module.exports = {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

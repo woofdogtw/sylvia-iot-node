@@ -55,7 +55,7 @@
 <p>General purposed interfaces for message queues. Now we provide the following implementations:</p>
 <ul>
 <li>AMQP 0-9-1</li>
-<li>MQTT</li>
+<li>MQTT 5 (the broker MUST support MQTT 5)</li>
 </ul>
 <p>By using these classes, you can configure queues with the following properties:</p>
 <ul>
@@ -67,6 +67,18 @@
 <li>MQTT uses <strong>shared queues</strong> to implement unicast.</li>
 <li>AMQP uses <strong>confirm channels</strong> to implement reliable publish, and MQTT uses <strong>QoS 1</strong> to
 implement reliable publish/subscribe.</li>
+<li>The reliable <code>sendMsg()</code> waits for the AMQP publisher confirm or the MQTT PUBACK. Unicast
+messages that cannot be routed to a receiver are rejected with <code>Unroutable</code>.</li>
+<li>Receivers <strong>MUST</strong> call <code>msg.ack()</code> or <code>msg.nack()</code> for every message. The broker stops sending
+messages after reaching the AMQP <code>prefetch</code> or the MQTT <code>receiveMaximum</code> of unacknowledged
+messages. MQTT has no negative acknowledgement, so <code>nack()</code> acknowledges and drops the message.</li>
+<li>Errors of the library are <code>GmqError</code> objects. Use <code>err.code</code> with <code>constants.Errors</code> to check
+them.</li>
+<li>Use <code>connectAsync()</code> to wait for the connected status, or listen to the <code>status</code> and <code>error</code>
+events to watch status changes and errors. <code>error</code> events are emitted only when there are
+listeners.</li>
+<li>Use <code>tlsOptions</code> (the options of <code>tls.connect()</code>) for <code>amqps</code> and <code>mqtts</code> connections.</li>
+<li>The APIs use <code>async</code>/<code>await</code>. The callback APIs are provided by <code>general-mq/lib/callback</code>.</li>
 </ul>
 <h1>Relationships of Connections and Queues</h1>
 <p>The term <strong>connection</strong> describes a TCP/TLS connection to the message broker.
@@ -85,12 +97,22 @@ will receive packets.</li>
 </ul>
 <h1>Test</h1>
 <p>Please prepare a <a href="https://www.rabbitmq.com/">RabbitMQ</a> broker and a <a href="https://emqx.io/">EMQX</a>
-broker at <strong>localhost</strong> for testing.</p>
+broker at <strong>localhost</strong> with the management APIs and the TLS listeners using the test certificate
+for testing.</p>
 <ul>
 <li>
-<p>To install using Docker:</p>
-<pre><code>$ docker run --rm --name rabbitmq -d -p 5672:5672 rabbitmq:management-alpine
-$ docker run --rm --name emqx -d -p 1883:1883 emqx/emqx
+<p>To install using Docker in the root directory of this repository:</p>
+<pre><code>$ docker run --rm --name rabbitmq -d \
+    -p 5671:5671 -p 5672:5672 -p 15672:15672 \
+    -v &quot;$(pwd)/.github/workflows/files/certs&quot;:/conf/certs:ro \
+    -v &quot;$(pwd)/.github/workflows/files/rabbitmq-tls.conf&quot;:/etc/rabbitmq/conf.d/20-tls.conf:ro \
+    rabbitmq:management-alpine
+$ docker run --rm --name emqx -d \
+    -p 1883:1883 -p 8883:8883 -p 18083:18083 \
+    -e EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE=/conf/certs/server.crt \
+    -e EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__KEYFILE=/conf/certs/server.key \
+    -v &quot;$(pwd)/.github/workflows/files/certs&quot;:/conf/certs:ro \
+    emqx/emqx
 </code></pre>
 </li>
 </ul>
@@ -120,13 +142,13 @@ $ docker run --rm --name emqx -d -p 1883:1883 emqx/emqx
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#Status">Status</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AmqpConnection.html">AmqpConnection</a></li><li><a href="AmqpMessage.html">AmqpMessage</a></li><li><a href="AmqpQueue.html">AmqpQueue</a></li><li><a href="GmqError.html">GmqError</a></li><li><a href="MqttConnection.html">MqttConnection</a></li><li><a href="MqttMessage.html">MqttMessage</a></li><li><a href="MqttQueue.html">MqttQueue</a></li><li><a href="SdkError.html">SdkError</a></li></ul><h3>Events</h3><ul><li><a href="AmqpConnection.html#event:error">error</a></li><li><a href="AmqpConnection.html#event:status">status</a></li><li><a href="AmqpQueue.html#event:error">error</a></li><li><a href="AmqpQueue.html#event:status">status</a></li><li><a href="MqttConnection.html#event:error">error</a></li><li><a href="MqttConnection.html#event:status">status</a></li><li><a href="MqttQueue.html#event:error">error</a></li><li><a href="MqttQueue.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#AMQPLIB_NACKED">AMQPLIB_NACKED</a></li><li><a href="global.html#DEFER_ACK">DEFER_ACK</a></li><li><a href="global.html#DataTypes">DataTypes</a></li><li><a href="global.html#ERROR_MESSAGES">ERROR_MESSAGES</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Events">Events</a></li><li><a href="global.html#PERSISTENT_EXPIRY">PERSISTENT_EXPIRY</a></li><li><a href="global.html#REASON_NO_MATCHING_SUBSCRIBERS">REASON_NO_MATCHING_SUBSCRIBERS</a></li><li><a href="global.html#SEQ_HEADER">SEQ_HEADER</a></li><li><a href="global.html#Status">Status</a></li><li><a href="global.html#discardChannel">discardChannel</a></li><li><a href="global.html#emitError">emitError</a></li><li><a href="global.html#getHeaders">getHeaders</a></li><li><a href="global.html#normalizeProps">normalizeProps</a></li><li><a href="global.html#propsLen">propsLen</a></li><li><a href="global.html#publishPacketSize">publishPacketSize</a></li><li><a href="global.html#randomString">randomString</a></li><li><a href="global.html#toUserProperties">toUserProperties</a></li><li><a href="global.html#validateTimeout">validateTimeout</a></li><li><a href="global.html#validateTlsOptions">validateTlsOptions</a></li><li><a href="global.html#validateUint">validateUint</a></li><li><a href="global.html#varIntLen">varIntLen</a></li><li><a href="global.html#waitConnected">waitConnected</a></li><li><a href="global.html#withTimeout">withTimeout</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

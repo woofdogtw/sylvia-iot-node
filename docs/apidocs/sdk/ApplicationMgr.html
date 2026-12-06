@@ -93,7 +93,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line104">line 104</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line97">line 97</a>
     </li></ul></dd>
     
 
@@ -107,11 +107,6 @@
 
 
 
-
-<h5>Fires:</h5>
-<ul>
-    <li><a href="ApplicationMgr.html#event:status">ApplicationMgr#event:status</a></li>
-</ul>
 
 
 
@@ -154,7 +149,7 @@
     
 
     
-    <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -207,7 +202,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line226">line 226</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line222">line 222</a>
     </li></ul></dd>
     
 
@@ -247,6 +242,24 @@ The underlying connection will be closed when there are no queues use it.
     
 
 
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
@@ -306,7 +319,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line188">line 188</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line171">line 171</a>
     </li></ul></dd>
     
 
@@ -364,7 +377,7 @@ The underlying connection will be closed when there are no queues use it.
     
 
     
-    <h4 class="name" id="mqStatus"><span class="type-signature"></span>mqStatus<span class="signature">()</span><span class="type-signature"> &rarr; {<a href="global.html#DataMqStatus">DataMqStatus</a>}</span></h4>
+    <h4 class="name" id="mqStatus"><span class="type-signature"></span>mqStatus<span class="signature">()</span><span class="type-signature"> &rarr; {DataMqStatus}</span></h4>
     
 
     
@@ -412,7 +425,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line209">line 209</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line204">line 204</a>
     </li></ul></dd>
     
 
@@ -441,7 +454,7 @@ The underlying connection will be closed when there are no queues use it.
 
         
 <div class="param-desc">
-    Manager status.
+    Detail status of each message queue. Please ignore `ctrl`.
 </div>
 
 
@@ -452,7 +465,7 @@ The underlying connection will be closed when there are no queues use it.
     </dt>
     <dd>
         
-<span class="param-type"><a href="global.html#DataMqStatus">DataMqStatus</a></span>
+<span class="param-type">DataMqStatus</span>
 
 
     </dd>
@@ -518,7 +531,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line195">line 195</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line178">line 178</a>
     </li></ul></dd>
     
 
@@ -576,7 +589,7 @@ The underlying connection will be closed when there are no queues use it.
     
 
     
-    <h4 class="name" id="sendDlData"><span class="type-signature">(async) </span>sendDlData<span class="signature">(data)</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="sendDlData"><span class="type-signature"></span>sendDlData<span class="signature">(data)</span><span class="type-signature"></span></h4>
     
 
     
@@ -584,7 +597,10 @@ The underlying connection will be closed when there are no queues use it.
 
 
 <div class="description">
-    Send downlink data `AppDlData` to the broker.
+    Send downlink data `AppDlData` to the broker. The data is sent in the background after
+checking the message size, and errors such as `PacketTooLarge` are thrown immediately.
+
+The trace context of the active context is propagated with message headers.
 </div>
 
 
@@ -677,7 +693,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line246">line 246</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line236">line 236</a>
     </li></ul></dd>
     
 
@@ -731,14 +747,28 @@ The underlying connection will be closed when there are no queues use it.
     
         <li>
 
-    <div class="param-desc">
-    
-        
-<span class="param-type">SdkError</span>
+<dl>
+    <dt>
+        <div class="param-desc">
+        `PacketTooLarge`.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type">GmqError</span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -803,7 +833,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line202">line 202</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line185">line 185</a>
     </li></ul></dd>
     
 
@@ -909,7 +939,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line181">line 181</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line164">line 164</a>
     </li></ul></dd>
     
 
@@ -1015,7 +1045,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line174">line 174</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line157">line 157</a>
     </li></ul></dd>
     
 
@@ -1068,20 +1098,12 @@ The underlying connection will be closed when there are no queues use it.
 
 
         
-    
-
-    
-
-    
-        <h3 class="subsection-title">Events</h3>
-
-        
             
 
     
 
     
-    <h4 class="name" id="event:status">status</h4>
+    <h4 class="name" id="waitReady"><span class="type-signature">(async) </span>waitReady<span class="signature">(timeoutMillis<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -1089,25 +1111,76 @@ The underlying connection will be closed when there are no queues use it.
 
 
 <div class="description">
-    Connection status event.
+    To wait for `Ready`.
 </div>
 
 
 
 
 
-    <h5>Type:</h5>
-    <ul>
-        <li>
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
             
-<span class="param-type">Status</span>
+                <td class="name"><code>timeoutMillis</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
 
 
-        </li>
-    </ul>
+            
+            </td>
 
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
 
+                
 
+                
+                </td>
+            
+
+            
+
+            <td class="description last">Zero or `undefined` means no timeout.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
 
 
 
@@ -1143,7 +1216,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line66">line 66</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line197">line 197</a>
     </li></ul></dd>
     
 
@@ -1166,14 +1239,65 @@ The underlying connection will be closed when there are no queues use it.
 
 
 
+<h5>Throws:</h5>
+
+        
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        `ConnectTimeout` for the timeout or `NotConnected` for closing.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type">GmqError</span>
 
 
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+
+    
+
+
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
 
 
         
+    
+
+    
+
     
 </article>
 
@@ -1208,6 +1332,11 @@ The underlying connection will be closed when there are no queues use it.
     
 
 
+
+<div class="description">
+    The connection is created (or shared from the pool) and the queues are connected
+automatically.
+</div>
 
 
 
@@ -1248,7 +1377,7 @@ The underlying connection will be closed when there are no queues use it.
             <td class="type">
             
                 
-<span class="param-type">Map.&lt;string, <a href="Connection.html">Connection</a>></span>
+<span class="param-type">Map.&lt;string, Connection></span>
 
 
             
@@ -1272,6 +1401,9 @@ The underlying connection will be closed when there are no queues use it.
             
                 
 <span class="param-type">URL</span>
+|
+
+<span class="param-type">string</span>
 
 
             
@@ -1294,7 +1426,7 @@ The underlying connection will be closed when there are no queues use it.
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#Options">Options</a></span>
+<span class="param-type">Options</span>
 
 
             
@@ -1317,7 +1449,7 @@ The underlying connection will be closed when there are no queues use it.
             <td class="type">
             
                 
-<span class="param-type"><a href="global.html#AppMgrMsgHandlers">AppMgrMsgHandlers</a></span>
+<span class="param-type"><a href="global.html#AppMgrHandler">AppMgrHandler</a></span>
 
 
             
@@ -1368,7 +1500,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line118">line 118</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line113">line 113</a>
     </li></ul></dd>
     
 
@@ -1453,7 +1585,7 @@ The underlying connection will be closed when there are no queues use it.
     
 
     
-    <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="close"><span class="type-signature">(async) </span>close<span class="signature">()</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -1506,7 +1638,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line226">line 226</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line222">line 222</a>
     </li></ul></dd>
     
 
@@ -1546,6 +1678,24 @@ The underlying connection will be closed when there are no queues use it.
     
 
 
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
@@ -1605,7 +1755,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line188">line 188</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line171">line 171</a>
     </li></ul></dd>
     
 
@@ -1663,7 +1813,7 @@ The underlying connection will be closed when there are no queues use it.
     
 
     
-    <h4 class="name" id="mqStatus"><span class="type-signature"></span>mqStatus<span class="signature">()</span><span class="type-signature"> &rarr; {<a href="global.html#DataMqStatus">DataMqStatus</a>}</span></h4>
+    <h4 class="name" id="mqStatus"><span class="type-signature"></span>mqStatus<span class="signature">()</span><span class="type-signature"> &rarr; {DataMqStatus}</span></h4>
     
 
     
@@ -1711,7 +1861,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line209">line 209</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line204">line 204</a>
     </li></ul></dd>
     
 
@@ -1740,7 +1890,7 @@ The underlying connection will be closed when there are no queues use it.
 
         
 <div class="param-desc">
-    Manager status.
+    Detail status of each message queue. Please ignore `ctrl`.
 </div>
 
 
@@ -1751,7 +1901,7 @@ The underlying connection will be closed when there are no queues use it.
     </dt>
     <dd>
         
-<span class="param-type"><a href="global.html#DataMqStatus">DataMqStatus</a></span>
+<span class="param-type">DataMqStatus</span>
 
 
     </dd>
@@ -1817,7 +1967,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line195">line 195</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line178">line 178</a>
     </li></ul></dd>
     
 
@@ -1875,7 +2025,7 @@ The underlying connection will be closed when there are no queues use it.
     
 
     
-    <h4 class="name" id="sendDlData"><span class="type-signature">(async) </span>sendDlData<span class="signature">(data)</span><span class="type-signature"></span></h4>
+    <h4 class="name" id="sendDlData"><span class="type-signature"></span>sendDlData<span class="signature">(data)</span><span class="type-signature"></span></h4>
     
 
     
@@ -1883,7 +2033,10 @@ The underlying connection will be closed when there are no queues use it.
 
 
 <div class="description">
-    Send downlink data `AppDlData` to the broker.
+    Send downlink data `AppDlData` to the broker. The data is sent in the background after
+checking the message size, and errors such as `PacketTooLarge` are thrown immediately.
+
+The trace context of the active context is propagated with message headers.
 </div>
 
 
@@ -1976,7 +2129,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line246">line 246</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line236">line 236</a>
     </li></ul></dd>
     
 
@@ -2030,14 +2183,28 @@ The underlying connection will be closed when there are no queues use it.
     
         <li>
 
-    <div class="param-desc">
-    
-        
-<span class="param-type">SdkError</span>
+<dl>
+    <dt>
+        <div class="param-desc">
+        `PacketTooLarge`.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type">GmqError</span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -2102,7 +2269,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line202">line 202</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line185">line 185</a>
     </li></ul></dd>
     
 
@@ -2208,7 +2375,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line181">line 181</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line164">line 164</a>
     </li></ul></dd>
     
 
@@ -2314,7 +2481,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line174">line 174</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line157">line 157</a>
     </li></ul></dd>
     
 
@@ -2367,20 +2534,12 @@ The underlying connection will be closed when there are no queues use it.
 
 
         
-    
-
-    
-
-    
-        <h3 class="subsection-title">Events</h3>
-
-        
             
 
     
 
     
-    <h4 class="name" id="event:status">status</h4>
+    <h4 class="name" id="waitReady"><span class="type-signature">(async) </span>waitReady<span class="signature">(timeoutMillis<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise.&lt;void>}</span></h4>
     
 
     
@@ -2388,25 +2547,76 @@ The underlying connection will be closed when there are no queues use it.
 
 
 <div class="description">
-    Connection status event.
+    To wait for `Ready`.
 </div>
 
 
 
 
 
-    <h5>Type:</h5>
-    <ul>
-        <li>
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
             
-<span class="param-type">Status</span>
+                <td class="name"><code>timeoutMillis</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
 
 
-        </li>
-    </ul>
+            
+            </td>
 
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
 
+                
 
+                
+                </td>
+            
+
+            
+
+            <td class="description last">Zero or `undefined` means no timeout.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
 
 
 
@@ -2442,7 +2652,7 @@ The underlying connection will be closed when there are no queues use it.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line66">line 66</a>
+        <a href="mq_application.js.html">mq/application.js</a>, <a href="mq_application.js.html#line197">line 197</a>
     </li></ul></dd>
     
 
@@ -2465,14 +2675,65 @@ The underlying connection will be closed when there are no queues use it.
 
 
 
+<h5>Throws:</h5>
+
+        
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        `ConnectTimeout` for the timeout or `NotConnected` for closing.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type">GmqError</span>
 
 
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+
+    
+
+
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;void></span>
+
+
+    </dd>
+</dl>
+
+    
 
 
 
 
 
         
+    
+
+    
+
     
 </article>
 
@@ -2484,13 +2745,13 @@ The underlying connection will be closed when there are no queues use it.
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

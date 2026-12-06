@@ -94,7 +94,7 @@ refresh token flow.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line34">line 34</a>
+        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line143">line 143</a>
     </li></ul></dd>
     
 
@@ -158,7 +158,8 @@ refresh token flow.
 
 
 <div class="description">
-    Execute a Sylvia-IoT API request.
+    Execute a Sylvia-IoT API request. The trace context of the active context is injected into
+request headers.
 </div>
 
 
@@ -253,7 +254,7 @@ refresh token flow.
 
             <td class="description last">The relative path (of the coremgr base) the API with query string. For
        example: `/api/v1/user/list?contains=word`, the client will do a request with
-            `http://coremgr-host/coremgr/api/v1/user/list?contains=word` URL.</td>
+       `http://coremgr-host/coremgr/api/v1/user/list?contains=word` URL.</td>
         </tr>
 
     
@@ -267,6 +268,9 @@ refresh token flow.
             
                 
 <span class="param-type">Object</span>
+|
+
+<span class="param-type">Array</span>
 
 
             
@@ -286,7 +290,7 @@ refresh token flow.
 
             
 
-            <td class="description last"></td>
+            <td class="description last">The JSON body.</td>
         </tr>
 
     
@@ -327,7 +331,7 @@ refresh token flow.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line79">line 79</a>
+        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line197">line 197</a>
     </li></ul></dd>
     
 
@@ -381,14 +385,55 @@ refresh token flow.
     
         <li>
 
-    <div class="param-desc">
+<dl>
+    <dt>
+        <div class="param-desc">
+        Errors of the OAuth2 token API.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="Oauth2Error.html">Oauth2Error</a></span>
+
+
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+</li>
     
-        
+        <li>
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        Network errors.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
 <span class="param-type">SdkError</span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -551,7 +596,7 @@ refresh token flow.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line47">line 47</a>
+        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line156">line 156</a>
     </li></ul></dd>
     
 
@@ -644,7 +689,8 @@ refresh token flow.
 
 
 <div class="description">
-    Execute a Sylvia-IoT API request.
+    Execute a Sylvia-IoT API request. The trace context of the active context is injected into
+request headers.
 </div>
 
 
@@ -739,7 +785,7 @@ refresh token flow.
 
             <td class="description last">The relative path (of the coremgr base) the API with query string. For
        example: `/api/v1/user/list?contains=word`, the client will do a request with
-            `http://coremgr-host/coremgr/api/v1/user/list?contains=word` URL.</td>
+       `http://coremgr-host/coremgr/api/v1/user/list?contains=word` URL.</td>
         </tr>
 
     
@@ -753,6 +799,9 @@ refresh token flow.
             
                 
 <span class="param-type">Object</span>
+|
+
+<span class="param-type">Array</span>
 
 
             
@@ -772,7 +821,7 @@ refresh token flow.
 
             
 
-            <td class="description last"></td>
+            <td class="description last">The JSON body.</td>
         </tr>
 
     
@@ -813,7 +862,7 @@ refresh token flow.
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line79">line 79</a>
+        <a href="api_http.js.html">api/http.js</a>, <a href="api_http.js.html#line197">line 197</a>
     </li></ul></dd>
     
 
@@ -867,14 +916,55 @@ refresh token flow.
     
         <li>
 
-    <div class="param-desc">
+<dl>
+    <dt>
+        <div class="param-desc">
+        Errors of the OAuth2 token API.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
+<span class="param-type"><a href="Oauth2Error.html">Oauth2Error</a></span>
+
+
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
+
+</li>
     
-        
+        <li>
+
+<dl>
+    <dt>
+        <div class="param-desc">
+        Network errors.
+        </div>
+    </dt>
+    <dd></dd>
+    <dt>
+        <dl>
+            <dt>
+                Type
+            </dt>
+            <dd>
+                
 <span class="param-type">SdkError</span>
 
 
-    
-    </div>
+            </dd>
+        </dl>
+    </dt>
+    <dd></dd>
+</dl>
 
 </li>
     </ul>
@@ -919,13 +1009,13 @@ refresh token flow.
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>

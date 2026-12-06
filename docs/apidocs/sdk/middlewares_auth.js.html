@@ -28,11 +28,13 @@
         <article>
             <pre class="prettyprint source linenums"><code>'use strict';
 
-const { Agent, ClientRequest, ServerResponse } = require('http');
+const { request } = require('undici');
 
-const superagent = require('superagent');
+const { DataTypes } = require('general-mq').constants;
 
-const keepAliveAgent = new Agent({ keepAlive: true });
+const { ErrorCode } = require('../api/constants');
+const { newHttpAgent } = require('../api/http');
+const { injectHttp } = require('../lib/otel');
 
 /**
  * @typedef {Object} FullTokenInfo
@@ -46,66 +48,111 @@ const keepAliveAgent = new Agent({ keepAlive: true });
  *   @property {string[]} info.scopes
  */
 
+/** The key of `req` to get `FullTokenInfo`. */
+const TokenInfoKey = 'FullTokenInfo';
+
 /**
- * Generate the Express authentication middleware.
+ * Generate the Express authentication middleware. The `FullTokenInfo` is set to
+ * `req[TokenInfoKey]`.
  *
- * @param {string} authUri The authentication endpoint. For example
+ * The trace context of the active context is injected into headers of the API request.
+ *
+ * @param {string} authUri The token information API of `sylvia-iot-auth`. For example
  *        `http://localhost:1080/auth/api/v1/auth/tokeninfo`.
+ * @param {Dispatcher} [agent] The `undici` dispatcher to request the API. Use `undefined` for the
+ *        agent of `newHttpAgent()` with default options.
  * @returns {function} The Express middleware.
+ * @throws {Error} Wrong arguments.
  */
-function authMiddleware(authUri) {
+function authMiddleware(authUri, agent) {
+  if (!authUri || typeof authUri !== DataTypes.String) {
+    throw Error('`authUri` is not a string');
+  } else if (
+    agent !== undefined &amp;&amp;
+    agent !== null &amp;&amp;
+    (typeof agent !== DataTypes.Object || typeof agent.dispatch !== DataTypes.Function)
+  ) {
+    throw Error('`agent` is not a dispatcher');
+  }
+  const dispatcher = agent || newHttpAgent();
+
   /**
-   * @param {ClientRequest} req
-   * @param {ServerResponse} res
+   * @param {http.IncomingMessage} req
+   * @param {http.ServerResponse} res
    * @param {function} next
    */
   return function (req, res, next) {
-    let token = req.get('Authorization');
-    if (!token) {
-      return void res.status(400).json({ code: 'err_param', message: 'empty Authorization' });
+    // Node.js keeps the first one of duplicate Authorization headers, so check raw headers.
+    const values = [];
+    for (let i = 0; i &lt; req.rawHeaders.length; i += 2) {
+      if (req.rawHeaders[i].toLowerCase() === 'authorization') {
+        values.push(req.rawHeaders[i + 1]);
+      }
     }
-    token = token.trim();
-    if (token.length &lt; 8 || token.substr(0, 7).toLowerCase() !== 'bearer ') {
-      return void res.status(400).json({ code: 'err_param', message: 'not bearer token' });
+    if (values.length > 1) {
+      return void errorJson(res, 400, ErrorCode.Param, 'invalid multiple Authorization header');
     }
+    let token = values.length === 1 ? values[0].trim() : '';
+    if (token.length &lt; 8 || token.substring(0, 7).toLowerCase() !== 'bearer ') {
+      return void errorJson(res, 400, ErrorCode.Param, 'not bearer token');
+    }
+    token = token.substring(7).trim();
 
-    superagent
-      .agent(keepAliveAgent)
-      .auth(token.substr(7), { type: 'bearer' })
-      .get(authUri)
-      .ok((res) => !!res)
-      .then((authRes) => {
-        if (!authRes) {
-          return void res.status(500).json({
-            code: 'err_unknown',
-            message: `unexpected error`,
-          });
-        } else if (authRes.statusCode === 401) {
-          return void res.status(401).json({ code: 'err_auth' });
-        } else if (authRes.statusCode !== 200) {
-          return void res.status(503).json({
-            code: 'err_int_msg',
-            message: `auth error with status code: ${authRes.statusCode}`,
-          });
+    const headers = { authorization: `Bearer ${token}` };
+    injectHttp(headers);
+    getTokenInfo(authUri, headers, dispatcher).then(
+      ({ status, body }) => {
+        if (status === 401) {
+          return void res.status(401).json({ code: ErrorCode.Auth });
+        } else if (status !== 200) {
+          const message = `auth error with status code ${status}`;
+          return void errorJson(res, 503, ErrorCode.IntMsg, message);
         }
-
-        req[module.exports.TokenInfoKey] = {
-          token: token.substr(7),
-          info: authRes.body.data,
-        };
+        let info;
+        try {
+          info = JSON.parse(body).data;
+        } catch (err) {
+          return void errorJson(res, 503, ErrorCode.IntMsg, err.message);
+        }
+        if (!info || typeof info !== DataTypes.Object) {
+          return void errorJson(res, 503, ErrorCode.IntMsg, 'invalid token information');
+        }
+        req[TokenInfoKey] = { token, info };
         next();
-      })
-      .catch((err) => {
-        return void res.status(503).json({
-          code: 'err_rsc',
-          message: `${err}`,
-        });
-      });
+      },
+      (err) => errorJson(res, 503, ErrorCode.Rsc, err.message),
+    );
   };
 }
 
+/**
+ * To request the token information API.
+ *
+ * @param {string} authUri
+ * @param {Object} headers
+ * @param {Dispatcher} dispatcher
+ * @returns {Promise&lt;{status: number, body: string}>}
+ */
+async function getTokenInfo(authUri, headers, dispatcher) {
+  const res = await request(authUri, { method: 'GET', headers, dispatcher });
+  const body = await res.body.text();
+  return { status: res.statusCode, body };
+}
+
+/**
+ * To respond the error.
+ *
+ * @param {http.ServerResponse} res
+ * @param {number} status
+ * @param {string} code
+ * @param {string} message
+ */
+function errorJson(res, status, code, message) {
+  res.status(status).json({ code, message });
+}
+
 module.exports = {
-  TokenInfoKey: 'FullTokenInfo',
+  TokenInfoKey,
   authMiddleware,
 };
 </code></pre>
@@ -118,13 +165,13 @@ module.exports = {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="Connection.html">Connection</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li></ul><h3>Events</h3><ul><li><a href="ApplicationMgr.html#event:status">status</a></li><li><a href="NetworkMgr.html#event:status">status</a></li></ul><h3>Global</h3><ul><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#removeConnection">removeConnection</a></li><li><a href="global.html#update">update</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-sylvia-iot-sdk_mq_lib.html">sylvia-iot-sdk/mq/lib</a></li><li><a href="module-sylvia-iot-sdk_telemetry.html">sylvia-iot-sdk/telemetry</a></li></ul><h3>Classes</h3><ul><li><a href="ApiError.html">ApiError</a></li><li><a href="ApplicationMgr.html">ApplicationMgr</a></li><li><a href="Client.html">Client</a></li><li><a href="NetworkMgr.html">NetworkMgr</a></li><li><a href="Oauth2Error.html">Oauth2Error</a></li><li><a href="module-sylvia-iot-sdk_mq_lib-Connection.html">Connection</a></li></ul><h3>Global</h3><ul><li><a href="global.html#ContentType">ContentType</a></li><li><a href="global.html#CtrlOp">CtrlOp</a></li><li><a href="global.html#DEF_CONNECT_TIMEOUT">DEF_CONNECT_TIMEOUT</a></li><li><a href="global.html#DEF_READ_TIMEOUT">DEF_READ_TIMEOUT</a></li><li><a href="global.html#ErrorCode">ErrorCode</a></li><li><a href="global.html#Errors">Errors</a></li><li><a href="global.html#Format">Format</a></li><li><a href="global.html#HttpMethod">HttpMethod</a></li><li><a href="global.html#MgrStatus">MgrStatus</a></li><li><a href="global.html#PB_CTRL_OPS">PB_CTRL_OPS</a></li><li><a href="global.html#TokenInfoKey">TokenInfoKey</a></li><li><a href="global.html#authMiddleware">authMiddleware</a></li><li><a href="global.html#ctrlNew">ctrlNew</a></li><li><a href="global.html#decodeCtrl">decodeCtrl</a></li><li><a href="global.html#decodeDlData">decodeDlData</a></li><li><a href="global.html#decodeDlDataResp">decodeDlDataResp</a></li><li><a href="global.html#decodeDlDataResult">decodeDlDataResult</a></li><li><a href="global.html#decodeUlData">decodeUlData</a></li><li><a href="global.html#doRequest">doRequest</a></li><li><a href="global.html#errorJson">errorJson</a></li><li><a href="global.html#formEncode">formEncode</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#getTokenInfo">getTokenInfo</a></li><li><a href="global.html#newHttpAgent">newHttpAgent</a></li><li><a href="global.html#parseBody">parseBody</a></li><li><a href="global.html#parseTime">parseTime</a></li><li><a href="global.html#update">update</a></li><li><a href="global.html#validateUint">validateUint</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Mar 20 2026 14:39:15 GMT+0000 (Coordinated Universal Time)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sun Dec 06 2026 07:44:16 GMT+0000 (Coordinated Universal Time)
 </footer>
 
 <script> prettyPrint(); </script>
