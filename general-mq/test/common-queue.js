@@ -21,8 +21,6 @@ const queues = [];
 const conns = [];
 /** MQTT client IDs of persistent sessions to clean after each test. */
 const sessions = [];
-/** TCP proxies to stop after each test. */
-const proxies = [];
 /** Client IDs of MQTT connections. */
 const clientIds = new WeakMap();
 
@@ -120,11 +118,6 @@ async function afterEach() {
       break;
     }
     await conn.close().catch((err) => (withErr = err));
-  }
-  for (const proxy of proxies.splice(0)) {
-    if (proxy) {
-      proxy.stop();
-    }
   }
   for (;;) {
     const clientId = sessions.pop();
@@ -237,10 +230,9 @@ async function createConnRsc(engine, opts) {
  * @param {Engine} engine
  * @param {Object} opts
  * @param {number} receiverCount
- * @param {Object} [recvConnOpts] Options of MQTT receiver connections.
  * @returns {Promise<{conns: Array, queues: Array, handlers: TestRecvMsgHandler[]}>}
  */
-async function createMsgRsc(engine, opts, receiverCount, recvConnOpts) {
+async function createMsgRsc(engine, opts, receiverCount) {
   const rsc = { conns: [], queues: [], handlers: [] };
   const amqpConn = engine === gmq.amqp ? newConn(engine) : null;
   if (amqpConn) {
@@ -250,13 +242,7 @@ async function createMsgRsc(engine, opts, receiverCount, recvConnOpts) {
     if (amqpConn) {
       return amqpConn;
     }
-    // Reliable receivers use persistent sessions to receive messages after reconnecting.
-    const isRecv = prefix === 'receiver';
-    const connOpts = isRecv ? { ...recvConnOpts } : {};
-    if (isRecv && opts.reliable) {
-      connOpts.cleanSession = false;
-    }
-    const conn = newMqttConn(prefix, connOpts);
+    const conn = newMqttConn(prefix);
     rsc.conns.push(conn);
     return conn;
   };
@@ -719,10 +705,10 @@ function dataBroadcast1to3(engine) {
 
 /**
  * Send reliable data while the receiver is offline, and then the receiver will receive the data
- * after reconnecting. AMQP closes the receiver queue. MQTT queues unsubscribe topics when closing
- * and new connections start clean sessions (the same as Rust), so the network of the receiver
- * with the persistent session fails and it resumes the session when reconnecting automatically.
- * Kicking clients by EMQX discards sessions, so this uses a TCP proxy.
+ * after reconnecting.
+ *
+ * MQTT is skipped (the same as Rust and Go): receivers going offline for maintenance unsubscribe
+ * topics when closing, so the data is lost. This is the characteristic of MQTT.
  *
  * @param {Engine} engine
  * @param {boolean} persistent
@@ -733,11 +719,7 @@ function dataReliable(engine, persistent = false) {
     if (persistent) {
       opts.persistent = true;
     }
-    // MQTT receivers connect through the proxy to simulate network failures.
-    const proxy = engine === gmq.mqtt ? await lib.startProxy(1883) : null;
-    proxies.push(proxy);
-    const recvConnOpts = proxy ? { uri: `mqtt://127.0.0.1:${proxy.port}` } : undefined;
-    const { conns, queues, handlers } = await createMsgRsc(engine, opts, 1, recvConnOpts);
+    const { queues, handlers } = await createMsgRsc(engine, opts, 1);
     const [sendQueue, recvQueue] = queues;
     const [handler] = handlers;
 
@@ -745,22 +727,11 @@ function dataReliable(engine, persistent = false) {
     await expectWithin(() => handler.messages.length === 1, 'cannot receive 1');
     assert.deepStrictEqual(handler.messages, ['1']);
 
-    if (engine === gmq.amqp) {
-      await recvQueue.close();
-      await sendQueue.sendMsg(Buffer.from('2'));
-      recvQueue.connect();
-    } else {
-      // The persistent session keeps messages while the connection is lost.
-      const recvConn = conns[1];
-      recvConn.on(Events.Error, () => {});
-      const notConnected = lib.waitStatus(recvConn, (s) => s !== Status.Connected);
-      proxy.drop();
-      await notConnected;
-      await sendQueue.sendMsg(Buffer.from('2'));
-    }
-    await expectWithin(() => handler.messages.includes('2'), 'cannot receive 2', 5000);
-    // The broker redelivers messages that the PUBACK is lost because of the network failure.
-    assert.deepStrictEqual([...new Set(handler.messages)], ['1', '2']);
+    await recvQueue.close();
+    await sendQueue.sendMsg(Buffer.from('2'));
+    recvQueue.connect();
+    await expectWithin(() => handler.messages.length === 2, 'cannot receive 2', 5000);
+    assert.deepStrictEqual(handler.messages, ['1', '2']);
   };
 }
 

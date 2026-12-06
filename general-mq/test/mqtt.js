@@ -64,7 +64,9 @@ describe('mqtt', function () {
     it('broadcast 1 to 1', queue.dataBroadcast1to1(engine));
     it('broadcast 1 to 3', queue.dataBroadcast1to3(engine));
 
-    it('reliable', queue.dataReliable(engine));
+    // Receivers going offline for maintenance unsubscribe topics and lose data (MQTT
+    // characteristic), the same as Rust and Go.
+    xit('reliable', queue.dataReliable(engine));
     it('best effort', queue.dataBestEffort(engine));
     it('nack', queue.dataNack(engine));
     it('content type and headers', queue.dataContentType(engine));

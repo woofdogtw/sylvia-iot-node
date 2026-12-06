@@ -109,46 +109,6 @@ async function startTestServer(hold) {
 }
 
 /**
- * To start a TCP proxy to the local port. `drop()` closes current connections to simulate network
- * failures, and the proxy keeps accepting new connections.
- *
- * @param {number} targetPort
- * @returns {Promise<{port: number, drop: function, stop: function}>}
- */
-async function startProxy(targetPort) {
-  const sockets = new Set();
-  const server = net.createServer((client) => {
-    const target = net.connect(targetPort, '127.0.0.1');
-    for (const [a, b] of [
-      [client, target],
-      [target, client],
-    ]) {
-      sockets.add(a);
-      a.on('error', () => {});
-      a.on('close', () => {
-        sockets.delete(a);
-        b.destroy();
-      });
-      a.pipe(b);
-    }
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const drop = () => {
-    for (const socket of sockets) {
-      socket.destroy();
-    }
-  };
-  return {
-    port: server.address().port,
-    drop,
-    stop: () => {
-      server.close();
-      drop();
-    },
-  };
-}
-
-/**
  * To request the RabbitMQ management API.
  *
  * @param {string} method
@@ -264,7 +224,6 @@ module.exports = {
   rabbitmqConnectionNames,
   removeRabbitmqQueues,
   sleep,
-  startProxy,
   startTestServer,
   waitFor,
   waitStatus,
